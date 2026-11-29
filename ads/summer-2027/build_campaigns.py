@@ -190,7 +190,7 @@ COMMON_DESCS = [
     'صيانة وغسيل بالماكينة للوحدتين، وقياس الغاز والكهربا قبل وبعد. اتصل واحجز معادك.',
     'بنتعامل مع كل الماركات: سبليت وشباك وكونسيلد. اتصل الآن وقول المنطقة وعدد الأجهزة.',
 ]
-PRICE_HEADLINE = 'صيانة 450 ج.م للتكييف'
+PRICE_HEADLINE = 'صيانة بالبيت في نفس اليوم'
 
 
 def rsa(campaign, ad_group, url, path1, path2, pinned, extra_h, descs):
@@ -319,12 +319,12 @@ for camp, cfg in CAMPAIGNS.items():
             agneg_rows.append({'Campaign': camp, 'Ad Group': ag, 'Keyword': v, 'Criterion Type': 'Negative Phrase'})
         pinned = label if L(label) <= 30 else label[:30]
         extra = {
-            'Gen_Maintenance': ['صيانة مكيفات بالبيت', PRICE_HEADLINE, 'تكييفين بـ 800 ج.م'],
-            'Gen_Technician': ['فني مكيفات', 'فني تكييف ومكيفات', 'الكشف 500 ج.م', 'تصليح تكييف بالقياس'],
-            'Gen_Cleaning': ['غسيل بماكينة الغسيل', 'غسيل 450 ج.م للتكييف', 'تكييفين بـ 800 ج.م'],
-            'Gen_Installation': ['تركيب تكييف 1200 ج.م', 'فاكيوم وكشف تسريب'],
+            'Gen_Maintenance': ['صيانة مكيفات بالبيت', PRICE_HEADLINE, 'غسيل الوحدتين وتسليك الصرف'],
+            'Gen_Technician': ['فني مكيفات', 'فني تكييف ومكيفات', 'كشف وتشخيص بالأجهزة', 'تصليح تكييف بالقياس'],
+            'Gen_Cleaning': ['غسيل بماكينة الغسيل', 'غسيل تكييف في نفس اليوم', 'غسيل الوحدتين وتسليك الصرف'],
+            'Gen_Installation': ['تركيب تكييف في نفس اليوم', 'فاكيوم وكشف تسريب'],
             'Gen_GasRefill': ['شحن فريون التكييف', 'كشف التسريب قبل الشحن', 'R22 و R410A و R32'],
-            'Gen_Leak': ['إصلاح تسريب التكييف', 'غاز أو مية من المصدر', 'الكشف 500 ج.م'],
+            'Gen_Leak': ['إصلاح تسريب التكييف', 'غاز أو مية من المصدر', 'كشف وتشخيص بالأجهزة'],
             'Gen_Relocation': ['فك ونقل التكييف', 'من غير ضياع الغاز', 'فاكيوم وتجربة تشغيل'],
             'Gen_Piping': ['تأسيس قبل المحارة', 'اختبار ضغط قبل الدفن', 'نحاس وعزل وصرف'],
             'Gen_Central': ['صيانة الكونسيلد', 'فلتر الراجع والدكت', 'تكييف مركزي وكونسيلد'],
@@ -334,7 +334,7 @@ for camp, cfg in CAMPAIGNS.items():
 
     # ---- الإضافات
     for text, d1, d2, slug in [
-        ('صيانة 450 ج.م', 'كشف وغسيل بالماكينة', 'تكييفين بـ 800 ج.م', '/services/ac-maintenance'),
+        ('صيانة تكييفات', 'كشف وغسيل بالماكينة', 'وقياس الغاز والكهربا', '/services/ac-maintenance'),
         ('فني مكيفات', 'تصليح الأعطال بالقياس', 'التكلفة قبل الشغل', '/services/ac-repair'),
         ('غسيل تكييفات', 'غسيل بماكينة الغسيل', 'للوحدتين وتسليك الصرف', '/services/ac-cleaning'),
         ('تركيب تكييف', 'فاكيوم وكشف تسريب', 'وتجربة تشغيل', '/services/ac-installation'),
@@ -344,7 +344,7 @@ for camp, cfg in CAMPAIGNS.items():
         sl_rows.append({'Campaign': camp, 'Sitelink Text': text, 'Description Line 1': d1,
                         'Description Line 2': d2, 'Final URL': BASE + slug, 'Status': 'Paused'})
     for c in ['الدفع بعد الشغل', 'التكلفة قبل أي شغل', 'كشف بالقياس', 'لكل الماركات', 'غسيل بماكينة الغسيل',
-              'فني بيوصلك البيت', 'صيانة 450 ج.م']:
+              'فني بيوصلك البيت', 'فني في نفس اليوم']:
         co_rows.append({'Campaign': camp, 'Callout Text': c, 'Status': 'Paused'})
     ss_rows.append({'Campaign': camp, 'Header': 'Services',
                     'Values': 'صيانة;غسيل;تصليح;شحن فريون;تركيب;فك ونقل;تأسيس مواسير', 'Status': 'Paused'})
