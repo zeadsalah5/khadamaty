@@ -215,6 +215,35 @@
         </section>
     @endif
 
+    {{-- ============ مقالات عن الماركة (روابط سياقية للمقالات) ============ --}}
+    @php
+        $aliases = array_filter([$brand->slug, ['union-air' => 'unionaire'][$brand->slug] ?? null]);
+        $brandPosts = \App\Models\Post::query()->published()
+            ->where(function ($q) use ($aliases, $brand) {
+                foreach ($aliases as $a) {
+                    $q->orWhere('slug', 'like', $a.'-%');
+                }
+                $q->orWhere('title_ar', 'like', '%'.$brand->name_ar.'%');
+            })
+            ->latest('published_at')->limit(8)->get(['slug', 'title_ar']);
+    @endphp
+    @if ($brandPosts->isNotEmpty())
+        <section class="mx-auto max-w-6xl px-4 py-12 md:py-16">
+            <h2 class="text-2xl md:text-3xl font-extrabold mb-6">مقالات عن أعطال وصيانة تكييفات {{ $title }}</h2>
+            <ul class="grid gap-3 sm:grid-cols-2">
+                @foreach ($brandPosts as $bp)
+                    <li>
+                        <a href="{{ route('blog.show', $bp->slug) }}"
+                           class="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 font-bold hover:border-brand hover:text-brand transition-colors">
+                            <svg viewBox="0 0 24 24" class="w-5 h-5 text-brand shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                            <span class="leading-snug">{{ $bp->title_ar }}</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
     {{-- ============ مناطق الخدمة ============ --}}
     @if ($areas->isNotEmpty())
         <section class="mx-auto max-w-6xl px-4 py-12 md:py-16">
