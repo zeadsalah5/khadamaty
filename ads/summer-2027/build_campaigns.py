@@ -291,7 +291,7 @@ for camp, cfg in CAMPAIGNS.items():
                                         'Status': 'Paused', 'Final URL': url})
             verb = {'maint': 'صيانة تكييف', 'tech': 'تصليح تكييف', 'install': 'تركيب تكييف'}[svc]
             pinned = f'{verb} {name}'
-            extra = [f'فني تكييف {name}', f'{name} سبليت وشباك', PRICE_HEADLINE if svc == 'maint' else 'الكشف قبل أي إصلاح',
+            extra = [f'فني تكييف {name}', f'{name} مش بيبرّد؟', PRICE_HEADLINE if svc == 'maint' else 'الكشف قبل أي إصلاح',
                      'مركز صيانة مستقل']
             descs = [
                 f'{verb} {name}: فني بيكشف ويقيس، وبيقولك العطل والتكلفة قبل الشغل. الدفع بعد الخدمة.',
