@@ -17,11 +17,9 @@
         '@type'       => 'HVACBusiness',
         '@id'         => $base . '/#business',
         'name'        => site('name'),
-        'description' => (function () {
-            $tag = trim((string) site('tagline'));
-            $lead = str_starts_with($tag, (string) site('name')) ? $tag : trim(site('name') . ' — ' . $tag, ' —');
-            return $lead . ' في ' . site('areas_label') . '.';
-        })(),
+        // اسم مميّز يفرّقنا عن أي «خدماتي» تانية عند محركات البحث والـ AI.
+        'alternateName' => 'خدماتي للتكييفات',
+        'description' => 'صيانة وغسيل وتركيب وإصلاح التكييفات في ' . site('areas_label') . '، والدفع بعد الشغل.',
         'url'         => $base . '/',
         'areaServed'  => $areaServed,
         'telephone'   => Site::phoneTel(),          // null لو placeholder => بيتشال

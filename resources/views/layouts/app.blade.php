@@ -28,7 +28,6 @@
           href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap">
 
     {{-- بيانات منظمة عامة لكل الصفحات --}}
-    <x-schema.organization />
     <x-schema.local-business />
     <x-schema.website />
 

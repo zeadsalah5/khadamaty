@@ -48,18 +48,17 @@ class BusinessSchemaTest extends TestCase
         );
     }
 
-    public function test_organization_and_business_share_one_id(): void
+    public function test_single_business_entity_with_website_publisher(): void
     {
         $blocks = $this->schemaBlocks('/');
 
-        $org = collect($blocks)->firstWhere('@type', 'Organization');
         $biz = collect($blocks)->firstWhere('@type', 'HVACBusiness');
         $web = collect($blocks)->firstWhere('@type', 'WebSite');
 
-        $this->assertNotNull($org, 'لازم يبقى فيه Organization.');
+        $this->assertNull(collect($blocks)->firstWhere('@type', 'Organization'), 'كيان واحد بس (HVACBusiness) من غير Organization منفصل.');
         $this->assertNotNull($biz, 'لازم يبقى فيه HVACBusiness.');
-
-        $this->assertSame($biz['@id'], $org['@id'], 'الكيانين لازم يبقى ليهم نفس الـ @id عشان يتدمجوا.');
+        $this->assertSame('خدماتي للتكييفات', $biz['alternateName']);
+        $this->assertStringNotContainsString('خدماتي — خدماتي', $biz['description']);
         $this->assertSame($biz['@id'], $web['publisher']['@id'], 'الموقع لازم يبقى تبع نفس الكيان.');
     }
 
