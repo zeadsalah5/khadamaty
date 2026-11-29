@@ -309,6 +309,35 @@ return [
     // ساعات العمل (نص حر — اختياري، بيظهر في الفوتر لو متملّي)
     'working_hours' => '',
 
+    /*
+    | بيانات النشاط للـ structured data (كلها اختيارية — بتتدار من الداشبورد).
+    | أي حقل فاضي مابيتطبعش في الـ schema خالص (مفيش قيم وهمية).
+    */
+
+    // مواعيد العمل المنظّمة => openingHoursSpecification
+    // [['days' => ['Saturday', ...], 'opens' => '09:00', 'closes' => '21:00']]
+    'opening_hours' => [],
+
+    // نطاق الأسعار => priceRange (مثال: ٢٠٠–١٥٠٠ ج)
+    'price_range' => '',
+
+    // لوجو الشركة وصورة النشاط (مسار داخل public، أو رابط كامل)
+    'logo' => '',
+    'business_image' => '',
+
+    // عنوان المقر (اختياري). فاضي = النشاط Service-Area Business (بيخدم مناطق
+    // من غير محل يستقبل عملاء) فمابنطبعش PostalAddress أصلاً.
+    'address_street'   => '',
+    'address_locality' => '',
+    'address_region'   => '',
+    'address_postal'   => '',
+
+    // المحرّر/الكاتب المسؤول عن المحتوى التقني => author من نوع Person
+    // (فاضي = الكاتب بيفضل الشركة نفسها).
+    'author_name' => '',
+    'author_role' => '',
+    'author_url'  => '',
+
     // روابط السوشيال ميديا (اختياري) — [['label' => 'فيسبوك', 'url' => '...']]
     'social_links' => [],
 

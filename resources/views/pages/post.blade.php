@@ -9,7 +9,8 @@
 
 @php
     $published = $post->published_at;
-    $modified = $post->updated_at;
+    // آخر تعديل حقيقي في المحتوى — مش أي حفظ (شوف Post::CONTENT_FIELDS).
+    $modified = $post->contentUpdatedAt();
     $showModified = $published && $modified && $modified->gt($published->copy()->addDay());
 
     // رابط تحويلي جوّه المقال (قبل أول H2) + أسئلة FAQPage من متن المقال.

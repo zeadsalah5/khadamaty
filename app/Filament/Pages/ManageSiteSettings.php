@@ -42,6 +42,17 @@ class ManageSiteSettings extends Page implements HasForms
             'working_hours' => 'company',
             'experience_years' => 'company',
             'social_links' => 'company',
+            'opening_hours' => 'company',
+            'price_range' => 'company',
+            'logo' => 'company',
+            'business_image' => 'company',
+            'address_street' => 'company',
+            'address_locality' => 'company',
+            'address_region' => 'company',
+            'address_postal' => 'company',
+            'author_name' => 'company',
+            'author_role' => 'company',
+            'author_url' => 'company',
             'warranty_months' => 'warranty',
             'warranty_scope' => 'warranty',
             'warranty_exclusions' => 'warranty',
@@ -107,6 +118,76 @@ class ManageSiteSettings extends Page implements HasForms
                         ->itemLabel(fn (array $state): ?string => $state['label'] ?? null)
                         ->addActionLabel('إضافة رابط')
                         ->default([]),
+                ])->columns(2),
+
+                Forms\Components\Tabs\Tab::make('بيانات النشاط (Schema)')->schema([
+                    Forms\Components\Placeholder::make('business_data_hint')
+                        ->label('')
+                        ->content('البيانات دي بتروح لمحركات البحث والذكاء الاصطناعي في كارت النشاط (HVACBusiness). أي حقل تسيبه فاضي مابيتطبعش خالص — فمتحطش قيم تقريبية.')
+                        ->columnSpanFull(),
+
+                    Forms\Components\TextInput::make('price_range')
+                        ->label('نطاق الأسعار (اختياري)')->maxLength(50)
+                        ->helperText('مثال: ٢٠٠–١٥٠٠ ج — بيظهر كـ priceRange في نتايج البحث.'),
+                    Forms\Components\TextInput::make('logo')
+                        ->label('لوجو الشركة (اختياري)')->maxLength(255)
+                        ->helperText('مسار داخل public أو رابط كامل، مثال: images/logo.png'),
+                    Forms\Components\TextInput::make('business_image')
+                        ->label('صورة النشاط (اختياري)')->maxLength(255)
+                        ->helperText('صورة بتمثّل الشغل. فاضي = بتستخدم صورة المشاركة الافتراضية.'),
+
+                    Forms\Components\Repeater::make('opening_hours')
+                        ->label('مواعيد العمل المنظّمة (اختياري)')
+                        ->schema([
+                            Forms\Components\CheckboxList::make('days')
+                                ->label('الأيام')
+                                ->options([
+                                    'Saturday'  => 'السبت',
+                                    'Sunday'    => 'الأحد',
+                                    'Monday'    => 'الاتنين',
+                                    'Tuesday'   => 'التلات',
+                                    'Wednesday' => 'الأربع',
+                                    'Thursday'  => 'الخميس',
+                                    'Friday'    => 'الجمعة',
+                                ])
+                                ->columns(4)
+                                ->columnSpanFull(),
+                            Forms\Components\TimePicker::make('opens')->label('من')->seconds(false),
+                            Forms\Components\TimePicker::make('closes')->label('لحد')->seconds(false),
+                        ])
+                        ->columns(2)
+                        ->collapsible()
+                        ->addActionLabel('إضافة مواعيد')
+                        ->default([])
+                        ->helperText('السطر مابيتحسبش غير لو فيه يوم واحد على الأقل + ساعة فتح + ساعة قفل.')
+                        ->columnSpanFull(),
+
+                    Forms\Components\Placeholder::make('address_hint')
+                        ->label('')
+                        ->content('العنوان اختياري: سيبه فاضي لو الشغل كله عند العميل (نشاط بيخدم مناطق — Service-Area Business). لو حطيت المدينة بس بيتطبع عنوان مختصر.')
+                        ->columnSpanFull(),
+                    Forms\Components\TextInput::make('address_street')
+                        ->label('الشارع / المبنى (اختياري)')->maxLength(255),
+                    Forms\Components\TextInput::make('address_locality')
+                        ->label('المدينة / الحي (اختياري)')->maxLength(120)
+                        ->helperText('من غير المدينة العنوان كله مابيتطبعش.'),
+                    Forms\Components\TextInput::make('address_region')
+                        ->label('المحافظة (اختياري)')->maxLength(120),
+                    Forms\Components\TextInput::make('address_postal')
+                        ->label('الرمز البريدي (اختياري)')->maxLength(20),
+
+                    Forms\Components\Placeholder::make('author_hint')
+                        ->label('')
+                        ->content('الكاتب المسؤول عن المحتوى التقني: اسم بشري حقيقي بيقوّي ثقة جوجل والذكاء الاصطناعي في المقالات. فاضي = الكاتب بيفضل الشركة نفسها.')
+                        ->columnSpanFull(),
+                    Forms\Components\TextInput::make('author_name')
+                        ->label('اسم الكاتب / المحرّر الفني (اختياري)')->maxLength(120),
+                    Forms\Components\TextInput::make('author_role')
+                        ->label('صفته (اختياري)')->maxLength(120)
+                        ->helperText('مثال: فني تكييفات ومشرف صيانة — خبرة 15 سنة'),
+                    Forms\Components\TextInput::make('author_url')
+                        ->label('صفحة تعريف الكاتب (اختياري)')->maxLength(255)
+                        ->helperText('رابط داخلي أو خارجي يعرّف بيه، مثال: /about'),
                 ])->columns(2),
 
                 Forms\Components\Tabs\Tab::make('SEO والتتبع')->schema([

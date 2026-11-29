@@ -24,6 +24,9 @@ class AreaController extends PageController
     {
         $this->indexSubtitle = 'بنغطّي ' . site('areas_label')
             . ' والمناطق المحيطة — اختر منطقتك واعرف الخدمات الأكثر طلباً فيها.';
+
+        $this->indexSeoDescription = 'صيانة وتركيب وإصلاح تكييفات في كل مناطق ' . site('areas_label')
+            . ' — اختر منطقتك واعرف الخدمات الأكثر طلباً فيها، وفني يوصلك في نفس اليوم والدفع بعد الشغل.';
     }
 
     /** هب المناطق — المناطق المنشورة (محتواها كامل) بكروت وروابط للتفاصيل. */
@@ -39,7 +42,7 @@ class AreaController extends PageController
 
         $this->seo()
             ->title($this->indexSeoTitle())
-            ->description($this->indexSubtitle)
+            ->description($this->indexSeoDescription())
             ->canonical($this->basePath)
             ->robots(empty($items) ? 'noindex,follow' : 'index,follow');
 

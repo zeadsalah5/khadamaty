@@ -26,6 +26,13 @@ abstract class PageController extends Controller
     protected string $indexSeoTitle = '';
 
     /**
+     * وصف الـ meta لصفحة الفهرس (لو فاضي بيستخدم indexSubtitle).
+     * منفصل عن العنوان الفرعي الظاهر عشان الوصف يستغل الـ 150–160 حرف
+     * اللي جوجل بيعرضها، من غير ما يطوّل النص اللي الزائر بيقراه فوق الصفحة.
+     */
+    protected string $indexSeoDescription = '';
+
+    /**
      * قسم محتواه لسه خفيف/خارج تركيز الموقع (زي التجار والأجهزة غير التكييف):
      * صفحاته بتفضل شغّالة للزائر لكن noindex وبره السايت ماب لحد ما يتبني له محتوى حقيقي.
      */
@@ -34,6 +41,11 @@ abstract class PageController extends Controller
     protected function indexSeoTitle(): string
     {
         return $this->indexSeoTitle !== '' ? $this->indexSeoTitle : $this->indexTitle;
+    }
+
+    protected function indexSeoDescription(): string
+    {
+        return $this->indexSeoDescription !== '' ? $this->indexSeoDescription : $this->indexSubtitle;
     }
 
     /** عنصر اسمه لسه فيه TODO (بيانات تجريبية) => مايظهرش للزائر. */
@@ -63,7 +75,7 @@ abstract class PageController extends Controller
         // فهرس فاضي => noindex,follow ومش بيدخل السايت ماب.
         $this->seo()
             ->title($this->indexSeoTitle())
-            ->description($this->indexSubtitle)
+            ->description($this->indexSeoDescription())
             ->canonical($this->basePath)
             ->robots(empty($items) || $this->thinSection ? 'noindex,follow' : 'index,follow');
 

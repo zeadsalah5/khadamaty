@@ -22,12 +22,40 @@ class Post extends Model
     ];
 
     protected $casts = [
-        'is_published'      => 'boolean',
-        'published_at'      => 'datetime',
-        'reviewed_at'       => 'datetime',
-        'similarity_ack_at' => 'datetime',
-        'suitable_services' => 'array',
+        'is_published'       => 'boolean',
+        'published_at'       => 'datetime',
+        'content_updated_at' => 'datetime',
+        'reviewed_at'        => 'datetime',
+        'similarity_ack_at'  => 'datetime',
+        'suitable_services'  => 'array',
     ];
+
+    /** الحقول اللي تغييرها = تعديل حقيقي في المحتوى (بيحرّك content_updated_at). */
+    public const CONTENT_FIELDS = [
+        'title_ar', 'excerpt', 'body', 'cover', 'category_id',
+        'seo_title', 'seo_description', 'suitable_services',
+    ];
+
+    protected static function booted(): void
+    {
+        // dateModified و lastmod بيتبعوا الحقل ده، فمابيتحرّكش إلا لما المحتوى
+        // نفسه يتغيّر — مش مع أي حفظ عادي أو إعادة توليد.
+        static::saving(function (self $post) {
+            if ($post->exists && $post->isDirty(self::CONTENT_FIELDS)) {
+                $post->content_updated_at = now();
+            }
+
+            if (! $post->content_updated_at) {
+                $post->content_updated_at = $post->published_at ?: now();
+            }
+        });
+    }
+
+    /** تاريخ آخر تحديث حقيقي للمحتوى (fallback على تاريخ النشر). */
+    public function contentUpdatedAt(): ?\Illuminate\Support\Carbon
+    {
+        return $this->content_updated_at ?: $this->published_at;
+    }
 
     /** الحقول اللي بتتفحص للـ TODO وتدخل في حساب التشابه. */
     public function reviewableTextFields(): array

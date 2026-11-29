@@ -69,7 +69,10 @@ class SitemapController extends Controller
             }
             $sitemaps[] = [
                 'loc'     => $base . "/sitemap-{$name}.xml",
-                'lastmod' => $this->iso($query->max('updated_at')),
+                // المدونة: آخر تعديل حقيقي في المحتوى (مش أي حفظ للمقال).
+                'lastmod' => $this->iso($query->max(
+                    $model === Post::class ? 'content_updated_at' : 'updated_at'
+                )),
             ];
         }
 
@@ -221,7 +224,8 @@ class SitemapController extends Controller
             ->get()
             ->map(fn ($m) => [
                 'loc'     => $base . $path . '/' . $m->getRouteKey(),
-                'lastmod' => $this->iso($m->updated_at),
+                // المقالات: lastmod من آخر تعديل حقيقي في المحتوى، مش من أي حفظ.
+                'lastmod' => $this->iso($m instanceof Post ? $m->contentUpdatedAt() : $m->updated_at),
             ])->all();
 
         // المدونة: ضمّ صفحات التصنيفات اللي فيها مقالات منشورة (indexable).
@@ -245,7 +249,7 @@ class SitemapController extends Controller
             ->get()
             ->map(fn ($c) => [
                 'loc'     => $base . '/blog/category/' . $c->getRouteKey(),
-                'lastmod' => $this->iso($c->posts()->where('is_published', true)->max('updated_at')),
+                'lastmod' => $this->iso($c->posts()->where('is_published', true)->max('content_updated_at')),
             ])->all();
     }
 

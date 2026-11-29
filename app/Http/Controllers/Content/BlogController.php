@@ -22,6 +22,8 @@ class BlogController extends PageController
 
     protected string $indexSubtitle = 'نصايح ومقالات عن صيانة التكييفات وأعطالها وتركيبها وتوفير الكهرباء.';
 
+    protected string $indexSeoDescription = 'مقالات ونصايح عملية عن التكييفات: أسباب الأعطال وحلولها، مواعيد الصيانة والغسيل، اختيار القدرة المناسبة، وتوفير فاتورة الكهرباء — بلغة بسيطة.';
+
     protected string $singleType = 'post';
 
     protected string $nameField = 'title_ar';
@@ -39,7 +41,7 @@ class BlogController extends PageController
         // canonical: الصفحة الأولى /blog، والصفحات بعدها rel canonical لنفسها (?page=N).
         $this->seo()
             ->title($this->indexSeoTitle())
-            ->description($this->indexSubtitle)
+            ->description($this->indexSeoDescription())
             ->canonical($this->paginatedCanonical($this->basePath, $posts))
             ->robots($posts->total() > 0 ? 'index,follow' : 'noindex,follow');
 

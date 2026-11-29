@@ -16,8 +16,9 @@ class BrandController extends PageController
     protected string $modelClass = Brand::class;
     protected string $basePath = '/brands';
     protected string $indexTitle = 'الماركات';
-    protected string $indexSeoTitle = 'صيانة تكييفات كل الماركات — كاريير وشارب وميديا ويونيون إير';
+    protected string $indexSeoTitle = 'صيانة تكييفات كل الماركات — كاريير وشارب وميديا';
     protected string $indexSubtitle = 'بنصلّح كل الماركات. اختر ماركتك واعرف الأعطال الشائعة والخدمات المناسبة ليها.';
+    protected string $indexSeoDescription = 'صيانة وإصلاح تكييفات كل الماركات — اختر ماركتك واعرف أشهر أعطالها وأكوادها والخدمة المناسبة ليها، وفني متخصص يوصلك والدفع بعد ما الشغل يخلص.';
     protected string $singleType = 'brand';
 
     /** هب الماركات — الماركات المنشورة بكروت نصّية (من غير لوجوهات رسمية). */
@@ -32,7 +33,7 @@ class BrandController extends PageController
 
         $this->seo()
             ->title($this->indexSeoTitle())
-            ->description($this->indexSubtitle)
+            ->description($this->indexSeoDescription())
             ->canonical($this->basePath)
             ->robots(empty($items) ? 'noindex,follow' : 'index,follow');
 

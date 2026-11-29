@@ -1,3 +1,4 @@
+@inject('seo', 'App\Support\Seo')
 @props([
     'headline',
     'description' => null,
@@ -7,6 +8,18 @@
     'dateModified' => null,
 ])
 @php
+    use App\Support\Site;
+
+    $base = rtrim($seo->baseUrl(), '/');
+
+    // الكاتب: شخص بإسم لو متسجّل في الإعدادات (إشارة E-E-A-T أقوى بكتير)،
+    // وإلا بيرجع للشركة نفسها.
+    $author = Site::author() ?: [
+        '@type' => 'Organization',
+        '@id'   => $base . '/#business',
+        'name'  => site('name'),
+    ];
+
     $data = [
         '@context'      => 'https://schema.org',
         '@type'         => 'Article',
@@ -18,12 +31,10 @@
         'datePublished' => $datePublished,
         'dateModified'  => $dateModified ?: $datePublished,
         'inLanguage'    => 'ar-EG',
-        'author'        => [
-            '@type' => 'Organization',
-            'name'  => site('name'),
-        ],
+        'author'        => $author,
         'publisher'     => [
             '@type' => 'Organization',
+            '@id'   => $base . '/#business',
             'name'  => site('name'),
         ],
     ];

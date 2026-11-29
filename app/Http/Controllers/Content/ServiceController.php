@@ -16,6 +16,7 @@ class ServiceController extends PageController
     protected string $indexTitle = 'خدماتنا';
     protected string $indexSeoTitle = 'خدمات صيانة وتركيب وتنظيف التكييفات';
     protected string $indexSubtitle = 'صيانة وتركيب وشحن وإصلاح التكييفات والأجهزة — بأيدي فنيين متخصصين.';
+    protected string $indexSeoDescription = 'كل خدمات التكييفات في مكان واحد: صيانة وغسيل وشحن فريون وتركيب وتأسيس مواسير وفك ونقل وإصلاح أعطال وتسريب — فني متخصص يوصلك والدفع بعد الشغل.';
     protected string $singleType = 'service';
 
     /** خريطة أيقونة لكل خدمة (slug => مفتاح أيقونة في service-icon). */
@@ -63,7 +64,7 @@ class ServiceController extends PageController
         // فهرس فاضي => noindex,follow ومش بيدخل السايت ماب.
         $this->seo()
             ->title($this->indexSeoTitle())
-            ->description($this->indexSubtitle)
+            ->description($this->indexSeoDescription())
             ->canonical($this->basePath)
             ->robots(empty($items) ? 'noindex,follow' : 'index,follow');
 

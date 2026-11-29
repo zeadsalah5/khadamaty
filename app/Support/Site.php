@@ -71,6 +71,137 @@ class Site
         return $value !== '' ? $value : null;
     }
 
+    /* ----------------------------------------------------------------
+     | بيانات النشاط للـ structured data — كلها بترجع null/[] لو فاضية،
+     | عشان الـ schema مايطبعش قيم وهمية.
+     |----------------------------------------------------------------*/
+
+    /** نطاق الأسعار (priceRange) لو متحدد. */
+    public static function priceRange(): ?string
+    {
+        $value = trim((string) site('price_range'));
+
+        return $value !== '' ? $value : null;
+    }
+
+    /** رابط مطلق للوجو لو متحدد. */
+    public static function logoUrl(): ?string
+    {
+        return self::absoluteAsset((string) site('logo'));
+    }
+
+    /** رابط مطلق لصورة النشاط، و fallback على صورة المشاركة الافتراضية. */
+    public static function businessImageUrl(): ?string
+    {
+        return self::absoluteAsset((string) site('business_image'))
+            ?: self::absoluteAsset((string) site('default_og_image'));
+    }
+
+    /**
+     * عنوان المقر كـ PostalAddress، أو null لو مفيش عنوان متسجّل
+     * (نشاط بيخدم مناطق = Service-Area Business، مالوش عنوان في الـ schema).
+     */
+    public static function postalAddress(): ?array
+    {
+        $street   = trim((string) site('address_street'));
+        $locality = trim((string) site('address_locality'));
+        $region   = trim((string) site('address_region'));
+        $postal   = trim((string) site('address_postal'));
+
+        // العنوان مايتطبعش غير لو المدينة على الأقل متملّية.
+        if ($locality === '') {
+            return null;
+        }
+
+        return array_filter([
+            '@type'           => 'PostalAddress',
+            'streetAddress'   => $street ?: null,
+            'addressLocality' => $locality,
+            'addressRegion'   => $region ?: null,
+            'postalCode'      => $postal ?: null,
+            'addressCountry'  => 'EG',
+        ], fn ($v) => $v !== null && $v !== '');
+    }
+
+    /**
+     * مواعيد العمل كـ openingHoursSpecification، أو [] لو مش متسجّلة.
+     * كل سطر لازم يكون فيه يوم واحد على الأقل + ساعة فتح + ساعة قفل.
+     */
+    public static function openingHoursSpec(): array
+    {
+        $rows = (array) site('opening_hours', []);
+        $out  = [];
+
+        foreach ($rows as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+
+            $days   = array_values(array_filter((array) ($row['days'] ?? [])));
+            $opens  = trim((string) ($row['opens'] ?? ''));
+            $closes = trim((string) ($row['closes'] ?? ''));
+
+            if ($days === [] || $opens === '' || $closes === '') {
+                continue;
+            }
+
+            $out[] = [
+                '@type'     => 'OpeningHoursSpecification',
+                'dayOfWeek' => $days,
+                'opens'     => $opens,
+                'closes'    => $closes,
+            ];
+        }
+
+        return $out;
+    }
+
+    /** الكاتب البشري المسؤول عن المحتوى التقني (Person)، أو null. */
+    public static function author(): ?array
+    {
+        $name = trim((string) site('author_name'));
+
+        if ($name === '') {
+            return null;
+        }
+
+        $role = trim((string) site('author_role'));
+        $url  = trim((string) site('author_url'));
+
+        return array_filter([
+            '@type'    => 'Person',
+            'name'     => $name,
+            'jobTitle' => $role ?: null,
+            'url'      => $url ?: null,
+            'worksFor' => ['@id' => rtrim(app(Seo::class)->baseUrl(), '/') . '/#business'],
+        ], fn ($v) => $v !== null && $v !== '');
+    }
+
+    /** الروابط الرسمية (sameAs) من إعدادات السوشيال. */
+    public static function sameAs(): array
+    {
+        return array_values(array_filter(array_map(
+            fn ($l) => is_array($l) ? trim((string) ($l['url'] ?? '')) : '',
+            (array) site('social_links', [])
+        )));
+    }
+
+    /** مسار داخل public أو رابط كامل => رابط مطلق، أو null لو فاضي. */
+    protected static function absoluteAsset(string $value): ?string
+    {
+        $value = trim($value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
+            return $value;
+        }
+
+        return rtrim(app(Seo::class)->baseUrl(), '/') . '/' . ltrim($value, '/');
+    }
+
     /**
      * رقم placeholder بيبقى فيه سلسلة أصفار طويلة (مثال: 01000000000).
      * بنعتبره "حقيقي" طالما مفيش 7 أصفار متتالية أو أكتر.

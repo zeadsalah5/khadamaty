@@ -7,6 +7,8 @@
         'name'     => site('name'),
         'url'      => $base . '/',
         'inLanguage' => 'ar-EG',
+        // الموقع تبع نفس كيان الشركة (نفس الـ @id في organization/local-business).
+        'publisher' => ['@id' => $base . '/#business'],
     ];
     // ملاحظة: مفيش SearchAction لأن البحث لسه مش متبني (هيتضاف مع صفحة الـ shop).
 @endphp
