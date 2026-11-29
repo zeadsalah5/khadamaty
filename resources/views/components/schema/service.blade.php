@@ -25,7 +25,12 @@
         'serviceType' => $serviceType ?: $name,
         'description' => $description,
         'url'         => $url,
-        'areaServed'  => $areaServed ?: site('areas_label'),
+        // نفس المناطق المنشورة اللي ليها صفحات (زي HVACBusiness) بدل نص الإعدادات.
+        'areaServed'  => $areaServed ?: (function () {
+            $names = \App\Support\ContentCache::remember('schema.area_names', fn () => \App\Models\Area::query()
+                ->where('is_published', true)->orderBy('name_ar')->pluck('name_ar')->all());
+            return $names ? array_map(fn ($n) => ['@type' => 'City', 'name' => $n], $names) : site('areas_label');
+        })(),
         'provider'    => $provider,
     ];
 

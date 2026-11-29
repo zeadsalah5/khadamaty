@@ -19,7 +19,7 @@
 <a href="{{ url('/') }}" {{ $attributes->merge(['class' => 'inline-flex items-center gap-2.5 group']) }}
    aria-label="{{ site('name') }} — الصفحة الرئيسية">
     {{-- الرمز: لوجو خدماتي (الترس والبيت والتكييف) --}}
-    <img src="{{ asset('images/logo-mark.png') }}" width="44" height="44" alt="" aria-hidden="true"
+    <img src="{{ asset('images/logo-mark.png') }}" width="44" height="44" alt="خدماتي لصيانة التكييفات"
          class="shrink-0 w-11 h-11 transition-transform duration-200 group-hover:-translate-y-0.5">
 
     {{-- الاسم كنص --}}

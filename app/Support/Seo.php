@@ -84,7 +84,8 @@ class Seo
             ?: 'صيانة وتركيب تكييفات وأجهزة منزلية في ' . site('areas_label');
 
         // لو العنوان (من الداشبورد) منتهي باسم الموقع أصلاً، مانكررهوش.
-        $part = trim(preg_replace('/\s*[|\-–—]\s*' . preg_quote($company, '/') . '\s*$/u', '', $part));
+        $part = trim(preg_replace('/[\s|\-–—]+' . preg_quote($company, '/') . '\s*$/u', '', $part));
+        $part = trim(preg_replace('/[\s|\-–—]+$/u', '', $part)); // شيل أي فاصل متعلّق في الآخر («| |»)
 
         // الصيغة المطلوبة: {عنوان الصفحة} | خدماتي
         return $part . ' | ' . $company;

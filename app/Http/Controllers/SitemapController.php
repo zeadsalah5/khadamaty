@@ -244,7 +244,7 @@ class SitemapController extends Controller
     protected function blogCategoryUrls(string $base): array
     {
         return \App\Models\PostCategory::query()
-            ->whereHas('posts', fn ($q) => $q->where('is_published', true))
+            ->whereHas('posts', fn ($q) => $q->where('is_published', true), '>=', 3) // نفس شرط index في صفحة التصنيف
             ->orderBy('sort')
             ->get()
             ->map(fn ($c) => [

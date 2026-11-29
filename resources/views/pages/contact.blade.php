@@ -67,17 +67,33 @@
         <div>
             <h2 class="text-2xl md:text-3xl font-extrabold mb-4">بنغطي فين</h2>
             <p class="text-muted mb-4 leading-relaxed">بنخدم {{ site('areas_label') }} والمناطق المحيطة. مش لاقي منطقتك؟ كلّمنا ونشوف نقدر نوصلك إزاي.</p>
+            @php $contactAreas = \App\Models\Area::query()->published()->orderBy('name_ar')->get(['slug', 'name_ar']); @endphp
             <ul class="flex flex-wrap gap-2.5">
-                @foreach (site('areas') as $area)
-                    <li class="bg-surface border border-line rounded-full px-4 py-2 text-sm font-medium">{{ $area }}</li>
-                @endforeach
+                @forelse ($contactAreas as $area)
+                    <li><a href="{{ url('/areas/'.$area->slug) }}" class="inline-block bg-surface border border-line rounded-full px-4 py-2 text-sm font-medium hover:border-brand hover:text-brand transition-colors">{{ $area->name_ar }}</a></li>
+                @empty
+                    @foreach (site('areas') as $area)
+                        <li class="bg-surface border border-line rounded-full px-4 py-2 text-sm font-medium">{{ $area }}</li>
+                    @endforeach
+                @endforelse
             </ul>
+            <p class="text-muted mt-4 leading-relaxed text-sm">
+                الفني بييجي لحد عندك في البيت أو المكتب، ومفيش مقر بيستقبل أجهزة. الخدمة بتشمل صيانة وغسيل التكييفات بالماكينة، شحن الفريون بعد كشف التسريب، تصليح الأعطال، والتركيب والفك والنقل وتأسيس المواسير.
+            </p>
         </div>
         <div class="rounded-2xl bg-navy text-white p-7 md:p-8 flex flex-col justify-center">
-            <h2 class="text-xl md:text-2xl font-extrabold mb-2">مواعيد الوصول</h2>
-            <p class="text-white/75 leading-relaxed mb-5">
+            <h2 class="text-xl md:text-2xl font-extrabold mb-2">مواعيد الشغل والوصول</h2>
+            @if (filled(site('working_hours')))
+                <p class="font-bold text-lg mb-2">بنستقبل الطلبات: {{ site('working_hours') }}</p>
+            @endif
+            <p class="text-white/75 leading-relaxed mb-3">
                 بنحاول نوصلك في نفس اليوم حسب توفر الفنيين في منطقتك. احجز بدري عشان نضمنلك أقرب معاد.
             </p>
+            <ul class="text-white/80 text-sm leading-relaxed mb-5 space-y-1 list-disc ps-5">
+                <li>الصيانة والغسيل بالماكينة 450 ج للجهاز و800 ج لجهازين.</li>
+                <li>أي إصلاح أو قطعة غيار بتعرف سعرها قبل الشغل.</li>
+                <li>الدفع بعد ما الشغل يخلص وتجرّب بنفسك.</li>
+            </ul>
             <a href="{{ call_href(route('request-service')) }}"
                class="inline-flex self-start items-center px-6 py-3 rounded-full bg-brand hover:bg-brand-600 font-bold transition-colors">
                 {{ call_label() }}

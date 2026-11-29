@@ -57,7 +57,6 @@ class LlmsTxtController extends Controller
         $lines[] = '- [مناطق الخدمة](' . $base . '/areas)';
         $lines[] = '- [الماركات](' . $base . '/brands)';
         $lines[] = '- [المدونة](' . $base . '/blog)';
-        $lines[] = '- [المتجر وقطع الغيار](' . $base . '/shop)';
         $lines[] = '- [من إحنا](' . $base . '/about)';
         $lines[] = '- [الأسعار](' . $base . '/prices)';
         $lines[] = '- [الأسئلة الشائعة](' . $base . '/faq)';

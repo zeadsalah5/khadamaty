@@ -75,7 +75,7 @@ class BlogController extends PageController
             ->title('مقالات '.$title)
             ->description($subtitle)
             ->canonical($this->paginatedCanonical($path, $posts))
-            ->robots($posts->total() > 0 ? 'index,follow' : 'noindex,follow');
+            ->robots($posts->total() >= 3 ? 'index,follow' : 'noindex,follow');
 
         return view('pages.blog-index', [
             'title' => $title,
