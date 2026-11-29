@@ -37,7 +37,11 @@ class ApplyPostAdditions extends Command
                 continue;
             }
 
-            $post->forceFill(['body' => self::insert($body, $md)])->saveQuietly();
+            $fill = ['body' => self::insert($body, $md)];
+            if (Post::supportsContentTimestamp()) {
+                $fill['content_updated_at'] = now(); // تعديل محتوى حقيقي => dateModified/lastmod
+            }
+            $post->forceFill($fill)->saveQuietly();
             $done++;
         }
 
