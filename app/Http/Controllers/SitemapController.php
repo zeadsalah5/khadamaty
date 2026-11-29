@@ -71,7 +71,7 @@ class SitemapController extends Controller
                 'loc'     => $base . "/sitemap-{$name}.xml",
                 // المدونة: آخر تعديل حقيقي في المحتوى (مش أي حفظ للمقال).
                 'lastmod' => $this->iso($query->max(
-                    $model === Post::class ? 'content_updated_at' : 'updated_at'
+                    $model === Post::class ? Post::contentTimestampColumn() : 'updated_at'
                 )),
             ];
         }
@@ -249,7 +249,7 @@ class SitemapController extends Controller
             ->get()
             ->map(fn ($c) => [
                 'loc'     => $base . '/blog/category/' . $c->getRouteKey(),
-                'lastmod' => $this->iso($c->posts()->where('is_published', true)->max('content_updated_at')),
+                'lastmod' => $this->iso($c->posts()->where('is_published', true)->max(Post::contentTimestampColumn())),
             ])->all();
     }
 

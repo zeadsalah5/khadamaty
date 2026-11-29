@@ -36,11 +36,40 @@ class Post extends Model
         'seo_title', 'seo_description', 'suitable_services',
     ];
 
+    /**
+     * العمود موجود في الداتابيز؟ (بيحمي لو الكود اترفع قبل ما الـ migration يتشغّل
+     * على السيرفر — الموقع بيفضل شغّال وبيرجع لتاريخ النشر لحد ما تتشغّل.)
+     */
+    public static function supportsContentTimestamp(): bool
+    {
+        static $has = null;
+
+        if ($has === null) {
+            try {
+                $has = \Illuminate\Support\Facades\Schema::hasColumn('posts', 'content_updated_at');
+            } catch (\Throwable) {
+                $has = false;
+            }
+        }
+
+        return $has;
+    }
+
+    /** اسم العمود اللي الـ lastmod و dateModified بيتحسبوا منه. */
+    public static function contentTimestampColumn(): string
+    {
+        return self::supportsContentTimestamp() ? 'content_updated_at' : 'updated_at';
+    }
+
     protected static function booted(): void
     {
         // dateModified و lastmod بيتبعوا الحقل ده، فمابيتحرّكش إلا لما المحتوى
         // نفسه يتغيّر — مش مع أي حفظ عادي أو إعادة توليد.
         static::saving(function (self $post) {
+            if (! self::supportsContentTimestamp()) {
+                return;
+            }
+
             if ($post->exists && $post->isDirty(self::CONTENT_FIELDS)) {
                 $post->content_updated_at = now();
             }
@@ -54,6 +83,10 @@ class Post extends Model
     /** تاريخ آخر تحديث حقيقي للمحتوى (fallback على تاريخ النشر). */
     public function contentUpdatedAt(): ?\Illuminate\Support\Carbon
     {
+        if (! self::supportsContentTimestamp()) {
+            return $this->published_at;
+        }
+
         return $this->content_updated_at ?: $this->published_at;
     }
 
