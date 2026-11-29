@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Visit;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * مصدر الزائر اللي عمل ضغطة اتصال/واتساب: بندوّر على زيارات نفس الـ IP في آخر 24 ساعة
@@ -36,6 +37,40 @@ class VisitAttribution
         }
 
         return ['type' => 'direct', 'name' => null];
+    }
+
+    /**
+     * فلترة ضغطات التواصل حسب مصدر الزائر (نفس منطق forIp: زيارات نفس الـ IP في آخر 24 ساعة،
+     * والمصدر الأعلى أولوية هو اللي بيتحسب).
+     */
+    public static function scopeSource(Builder $q, string $type): Builder
+    {
+        [$from, $to] = $q->getConnection()->getDriverName() === 'sqlite'
+            ? ["datetime(contact_clicks.created_at, '-1 day')", "datetime(contact_clicks.created_at, '+1 minute')"]
+            : ['DATE_SUB(contact_clicks.created_at, INTERVAL 1 DAY)', 'DATE_ADD(contact_clicks.created_at, INTERVAL 1 MINUTE)'];
+
+        $has = fn (array $types) => function ($sub) use ($types, $from, $to) {
+            $sub->selectRaw('1')->from('visits')
+                ->whereColumn('visits.ip', 'contact_clicks.ip')
+                ->where('visits.is_bot', false)
+                ->whereIn('visits.source_type', $types)
+                ->whereRaw("visits.created_at >= {$from}")
+                ->whereRaw("visits.created_at <= {$to}");
+        };
+
+        if ($type === 'direct') {
+            return $q->whereNotExists($has(self::PRIORITY));
+        }
+
+        $i = array_search($type, self::PRIORITY, true);
+        if ($i === false) {
+            return $q;
+        }
+        $higher = array_slice(self::PRIORITY, 0, $i);
+
+        $q->whereExists($has([$type]));
+
+        return $higher ? $q->whereNotExists($has($higher)) : $q;
     }
 
     /** عدد ضغطات (اتصال/واتساب) جاية من زوّار الإعلان في الفترة. */

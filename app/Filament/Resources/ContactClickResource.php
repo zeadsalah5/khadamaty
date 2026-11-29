@@ -8,7 +8,9 @@ use App\Filament\Resources\VisitResource;
 use App\Models\ContactClick;
 use App\Models\Visit;
 use App\Support\VisitAttribution;
+use Filament\Forms;
 use Filament\Resources\Resource;
+use Illuminate\Database\Eloquent\Builder;
 use Filament\Tables;
 use Filament\Tables\Table;
 
@@ -49,8 +51,8 @@ class ContactClickResource extends Resource
                 Tables\Columns\TextColumn::make('created_at')->label('الوقت')
                     ->dateTime('Y-m-d H:i')->sortable(),
                 Tables\Columns\TextColumn::make('type')->label('النوع')->badge()
-                    ->formatStateUsing(fn ($s) => $s === 'call' ? 'اتصال' : 'واتساب')
-                    ->color(fn ($s) => $s === 'call' ? 'success' : 'primary'),
+                    ->formatStateUsing(fn ($state) => $state === 'call' ? 'اتصال' : 'واتساب')
+                    ->color(fn ($state) => $state === 'call' ? 'success' : 'primary'),
                 Tables\Columns\TextColumn::make('ip')->label('IP')->copyable()->searchable(),
                 Tables\Columns\TextColumn::make('source')->label('جه منين')->badge()
                     ->state(fn (ContactClick $r) => Visit::SOURCE_LABELS[$source($r)['type']] ?? $source($r)['type'])
@@ -59,8 +61,33 @@ class ContactClickResource extends Resource
                 Tables\Columns\TextColumn::make('path')->label('الصفحة')->limit(50)->placeholder('—'),
             ])
             ->filters([
+                Tables\Filters\SelectFilter::make('period')->label('الفترة')
+                    ->options(['today' => 'النهارده', 'yesterday' => 'امبارح', 'week' => 'آخر 7 أيام', 'month' => 'آخر 30 يوم'])
+                    ->query(fn (Builder $q, array $data) => match ($data['value'] ?? null) {
+                        'today' => $q->whereDate('created_at', today()),
+                        'yesterday' => $q->whereDate('created_at', today()->subDay()),
+                        'week' => $q->where('created_at', '>=', now()->subDays(7)),
+                        'month' => $q->where('created_at', '>=', now()->subDays(30)),
+                        default => $q,
+                    }),
+                Tables\Filters\Filter::make('dates')->label('من تاريخ لتاريخ')
+                    ->form([
+                        Forms\Components\DatePicker::make('from')->label('من'),
+                        Forms\Components\DatePicker::make('until')->label('لحد'),
+                    ])
+                    ->query(fn (Builder $q, array $data) => $q
+                        ->when($data['from'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
+                        ->when($data['until'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '<=', $d)))
+                    ->indicateUsing(fn (array $data) => array_filter([
+                        ($data['from'] ?? null) ? 'من '.$data['from'] : null,
+                        ($data['until'] ?? null) ? 'لحد '.$data['until'] : null,
+                    ])),
                 Tables\Filters\SelectFilter::make('type')->label('النوع')
                     ->options(['call' => 'اتصال', 'whatsapp' => 'واتساب']),
+                Tables\Filters\SelectFilter::make('source')->label('جه منين')
+                    ->options(['ads' => 'إعلان Google', 'search' => 'محرك بحث', 'ai' => 'أداة AI', 'social' => 'سوشيال ميديا', 'referral' => 'موقع آخر', 'direct' => 'مباشر'])
+                    ->query(fn (Builder $q, array $data) => filled($data['value'] ?? null)
+                        ? VisitAttribution::scopeSource($q, $data['value']) : $q),
             ])
             ->actions([])
             ->bulkActions([]);

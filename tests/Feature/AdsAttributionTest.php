@@ -29,4 +29,20 @@ class AdsAttributionTest extends TestCase
         $this->assertSame(1, VisitAttribution::adClicks('call', now()->subDay()));
         $this->assertSame('direct', VisitAttribution::forIp('9.9.9.9', now())['type']);
     }
+
+    public function test_source_filter_and_admin_page(): void
+    {
+        Visit::create(['ip' => '1.1.1.1', 'path' => '/', 'method' => 'GET', 'is_bot' => false, 'source_type' => 'ads', 'source_name' => 'Google Ads']);
+        Visit::create(['ip' => '2.2.2.2', 'path' => '/', 'method' => 'GET', 'is_bot' => false, 'source_type' => 'search', 'source_name' => 'Google']);
+        ContactClick::create(['type' => 'call', 'ip' => '1.1.1.1']);
+        ContactClick::create(['type' => 'call', 'ip' => '2.2.2.2']);
+        ContactClick::create(['type' => 'whatsapp', 'ip' => '3.3.3.3']);
+
+        $this->assertSame(1, VisitAttribution::scopeSource(ContactClick::query(), 'ads')->count());
+        $this->assertSame(1, VisitAttribution::scopeSource(ContactClick::query(), 'search')->count());
+        $this->assertSame(1, VisitAttribution::scopeSource(ContactClick::query(), 'direct')->count());
+
+        $admin = \App\Models\User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get('/admin/contact-clicks')->assertOk()->assertSee('1.1.1.1');
+    }
 }
