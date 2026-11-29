@@ -19,6 +19,7 @@
 @endpush
 
 @section('content')
+    <style>.brand-letter::before{content:attr(data-letter)}</style>
 
     {{-- ============ الهيرو ============ --}}
     <x-breadcrumbs :items="$breadcrumbs" />
@@ -30,7 +31,7 @@
                 @if (filled($brand->logo))
                     <x-img :src="'images/brands/' . $brand->logo" :alt="$brand->name_ar" class="w-full h-full object-contain p-2" />
                 @else
-                    <span class="text-2xl md:text-3xl font-extrabold text-brand" aria-hidden="true">{{ mb_substr($brand->name_ar, 0, 1) }}</span>
+                    <span class="text-2xl md:text-3xl font-extrabold text-brand brand-letter" data-letter="{{ mb_substr($brand->name_ar, 0, 1) }}" aria-hidden="true"></span>
                 @endif
             </div>
             <div class="min-w-0">

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Brand;
 use App\Models\Post;
 use App\Models\Service;
 use App\Support\ContentCache;
@@ -14,15 +15,18 @@ use Illuminate\Console\Command;
  */
 class ApplyPostSeo extends Command
 {
-    protected $signature = 'khadamaty:post-seo {--force : تطبيق حتى على المقالات اللي اتعدّلت يدوياً} {--services : صفحات الخدمات بدل المقالات}';
+    protected $signature = 'khadamaty:post-seo {--force : تطبيق حتى على المقالات اللي اتعدّلت يدوياً} {--services : صفحات الخدمات بدل المقالات} {--brands : صفحات الماركات}';
 
     protected $description = 'تحديث عنوان ووصف SEO لمقالات المناطق (من غير لمس المحتوى)';
 
     public function handle(): int
     {
-        $services = (bool) $this->option('services');
-        $data = require database_path('seeders/data/' . ($services ? 'service_seo_actions.php' : 'post_seo_actions.php'));
-        $model = $services ? Service::class : Post::class;
+        [$file, $model] = match (true) {
+            (bool) $this->option('brands') => ['brand_seo_actions.php', Brand::class],
+            (bool) $this->option('services') => ['service_seo_actions.php', Service::class],
+            default => ['post_seo_actions.php', Post::class],
+        };
+        $data = require database_path('seeders/data/'.$file);
         $updated = $skipped = $missing = 0;
 
         foreach ($data as $slug => $row) {
