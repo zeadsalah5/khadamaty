@@ -29,6 +29,9 @@ class VisitorsOverview extends BaseWidget
         $uniqueToday = (clone $today)->distinct('ip')->count('ip');
 
         $week = fn () => Visit::where('created_at', '>=', now()->subDays(7));
+        $ads      = (clone $week())->where('source_type', 'ads')->count();
+        $adCalls  = \App\Support\VisitAttribution::adClicks('call', now()->subDays(7));
+        $adWa     = \App\Support\VisitAttribution::adClicks('whatsapp', now()->subDays(7));
         $search   = (clone $week())->where('source_type', 'search')->count();
         $ai       = (clone $week())->where('source_type', 'ai')->count();
         $aiBot    = (clone $week())->where('source_type', 'ai_bot')->count();
@@ -53,6 +56,11 @@ class VisitorsOverview extends BaseWidget
                 ->description('عدد عناوين الـ IP المختلفة النهارده')
                 ->descriptionIcon('heroicon-m-user-group')
                 ->color('info'),
+
+            Stat::make('من إعلانات Google (٧ أيام)', $ads)
+                ->description("📞 اتصالات من الإعلان: {$adCalls}  ·  💬 واتساب: {$adWa}")
+                ->descriptionIcon('heroicon-m-megaphone')
+                ->color('danger'),
 
             Stat::make('من محركات البحث (٧ أيام)', $search)
                 ->description('Google / Bing / غيرهم')

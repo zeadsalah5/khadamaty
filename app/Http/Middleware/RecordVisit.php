@@ -51,6 +51,15 @@ class RecordVisit
                 $request->getHost(),
             );
 
+            // زيارة من إعلان Google: الرابط فيه gclid/gbraid/wbraid (التاج التلقائي) أو utm_medium مدفوع.
+            if (! $data['is_bot'] && (
+                $request->query('gclid') || $request->query('gbraid') || $request->query('wbraid')
+                || in_array(strtolower((string) $request->query('utm_medium')), ['cpc', 'ppc', 'paid', 'paidsearch'], true)
+            )) {
+                $data['source_type'] = 'ads';
+                $data['source_name'] = 'Google Ads';
+            }
+
             // طلبات فحص الثغرات (wp-admin, .env, ...) = بوت حتى لو الـ User-Agent شكله متصفح.
             if (VisitClassifier::isProbePath($request->path())) {
                 $data = array_merge($data, [

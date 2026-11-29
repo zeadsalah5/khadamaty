@@ -35,6 +35,7 @@ class Visit extends Model
 
     /** تسميات عربية لنوع المصدر (للعرض في الداشبورد). */
     public const SOURCE_LABELS = [
+        'ads'      => 'إعلان Google',
         'search'   => 'محرك بحث',
         'ai'       => 'أداة AI',
         'ai_bot'   => 'زاحف AI',

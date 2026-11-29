@@ -43,6 +43,7 @@ class VisitResource extends Resource
     public static function sourceColor(string $type): string
     {
         return match ($type) {
+            'ads'      => 'danger',
             'search'   => 'info',
             'ai'       => 'success',
             'ai_bot'   => 'warning',
