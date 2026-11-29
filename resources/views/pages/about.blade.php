@@ -27,6 +27,30 @@
         </div>
     </section>
 
+    {{-- المسؤول الفني (من إعدادات الكاتب في الداشبورد) --}}
+    @if (filled(site('author_name')))
+        <section class="mx-auto max-w-3xl px-4 pt-8">
+            <div class="rounded-2xl border border-line bg-surface p-6 md:p-7 flex gap-4 items-start">
+                <span class="shrink-0 w-12 h-12 rounded-full bg-brand-50 text-brand flex items-center justify-center" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                </span>
+                <div>
+                    <h2 class="text-xl font-extrabold mb-1">المسؤول الفني: {{ site('author_name') }}</h2>
+                    @if (filled(site('author_role')))
+                        <p class="text-brand font-bold mb-2">{{ site('author_role') }}</p>
+                    @endif
+                    <p class="text-ink/80 leading-relaxed">
+                        بيراجع المحتوى الفني اللي بننشره عن الأعطال والصيانة والتركيب، وبيتابع شغل الفنيين في الزيارات:
+                        الكشف بالقياس قبل أي إصلاح، والتكلفة قبل الشغل، وتجربة التبريد قدام العميل قبل الدفع.
+                    </p>
+                    @if (filled(site('working_hours')))
+                        <p class="text-muted text-sm mt-3">بنستقبل الطلبات: {{ site('working_hours') }} — الصيانة والغسيل بالماكينة 450 ج للجهاز و800 ج لجهازين.</p>
+                    @endif
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- مبادئنا --}}
     <section class="mx-auto max-w-6xl px-4 py-12 md:py-16">
         <h2 class="text-2xl md:text-3xl font-extrabold mb-6">إزاي بنفكّر في الشغل</h2>
