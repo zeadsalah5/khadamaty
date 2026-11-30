@@ -31,10 +31,25 @@
             </div>
             <div class="min-w-0">
                 <p class="text-muted font-semibold mb-1">فني تكييف في {{ $title }}</p>
-                <h1 class="text-3xl md:text-4xl font-extrabold mb-3">صيانة تكييف {{ $title }}</h1>
+                {{-- الصفحة دي «هَب» المنطقة لكل الخدمات؛ كلمة «صيانة تكييفات {المنطقة}» ليها صفحة مخصصة (لينك تحت). --}}
+                <h1 class="text-3xl md:text-4xl font-extrabold mb-3">خدمات التكييف في {{ $title }}</h1>
                 <p class="text-muted text-lg leading-relaxed max-w-2xl">
                     {{ $subtitle ?: ('فني تكييف قريب منك في ' . $title . ' — صيانة وغسيل وشحن وتركيب وإصلاح أعطال، والدفع بعد الشغل.') }}
                 </p>
+                @php
+                    $maintPage = \App\Models\AreaServicePage::query()->published()
+                        ->where('area_id', $area->id)
+                        ->whereHas('service', fn ($q) => $q->where('slug', 'ac-maintenance'))
+                        ->first();
+                @endphp
+                @if ($maintPage)
+                    <a href="{{ url($maintPage->path()) }}"
+                       class="mt-5 inline-flex items-center gap-2 rounded-full bg-brand hover:bg-brand-600 text-white font-bold px-6 py-3 transition-colors"
+                       style="color:#fff">
+                        صيانة تكييفات {{ $title }} — فني في نفس اليوم
+                        <svg viewBox="0 0 24 24" class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                    </a>
+                @endif
             </div>
         </div>
 
