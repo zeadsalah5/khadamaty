@@ -28,6 +28,17 @@
 
 @push('schema')
     <x-schema.faq-page :items="$faqs" />
+    {{-- HowTo: خطوات حجز الخدمة (نفس قسم «إزاي تحجز فني تكييف؟») --}}
+    <x-schema.graph :data="[
+        '@context' => 'https://schema.org',
+        '@type' => 'HowTo',
+        'name' => 'إزاي تحجز فني صيانة تكييف من خدماتي',
+        'step' => [
+            ['@type' => 'HowToStep', 'position' => 1, 'name' => 'احجز', 'text' => 'اتصل أو ابعت على واتساب وقول المنطقة ونوع التكييف وعدد الأجهزة.'],
+            ['@type' => 'HowToStep', 'position' => 2, 'name' => 'الفني يوصلك', 'text' => 'فني بيوصلك في نفس اليوم غالباً، يكشف ويقيس ويقولك التكلفة قبل أي شغل.'],
+            ['@type' => 'HowToStep', 'position' => 3, 'name' => 'ادفع بعد الشغل', 'text' => 'بعد الصيانة أو الإصلاح بتجرّب التبريد بنفسك، وبعدها تدفع.'],
+        ],
+    ]" />
 @endpush
 
 @section('content')
@@ -37,6 +48,15 @@
 
         @case('hero')
             <x-hero-slider />
+            {{-- إجابة مباشرة (AEO): مين إحنا وبنعمل إيه وبكام وفين — في فقرة واحدة قابلة للاقتباس --}}
+            <section class="mx-auto max-w-4xl px-4 pt-10">
+                <p class="text-lg leading-loose text-ink/90 text-center">
+                    <strong>خدماتي للتكييفات</strong> بتقدّم صيانة وغسيل وتركيب وإصلاح التكييفات في القاهرة والجيزة:
+                    فني بيوصلك البيت في نفس اليوم في أكتر من 20 منطقة، ولكل الماركات زي كاريير وشارب وميديا ويونيون إير.
+                    الصيانة والغسيل بالماكينة 450 ج للجهاز و800 ج لجهازين، وأي إصلاح بتعرف سعره قبل الشغل،
+                    والدفع بعد ما تجرّب التبريد. بنستقبل الطلبات 24/7{{ \App\Support\Site::phoneDisplay() ? ' على ' . \App\Support\Site::phoneDisplay() : '' }}.
+                </p>
+            </section>
             @break
 
         @case('visual_services')
@@ -57,7 +77,7 @@
             <section id="how" class="bg-surface scroll-mt-20">
                 <div class="mx-auto max-w-6xl px-4 py-16 md:py-20">
                     <div class="max-w-2xl mb-10">
-                        <h2 class="text-3xl md:text-4xl font-extrabold mb-3">إزاي بنشتغل</h2>
+                        <h2 class="text-3xl md:text-4xl font-extrabold mb-3">إزاي تحجز فني تكييف؟</h2>
                         <p class="text-muted text-lg">ثلاث خطوات بسيطة، من غير تعقيد.</p>
                     </div>
                     <ol class="grid gap-6 md:grid-cols-3">
@@ -102,7 +122,7 @@
         @case('pricing')
             <section id="pricing" class="mx-auto max-w-6xl px-4 py-16 md:py-20 scroll-mt-20">
                 <div class="max-w-2xl mb-10">
-                    <h2 class="text-3xl md:text-4xl font-extrabold mb-3">الباقات والأسعار</h2>
+                    <h2 class="text-3xl md:text-4xl font-extrabold mb-3">صيانة التكييف بكام؟ الباقات والأسعار</h2>
                     <p class="text-muted text-lg">أسعار واضحة من غير مفاجآت. الأرقام تقديرية وبتتأكد وقت المعاينة.</p>
                 </div>
                 <div class="grid gap-6 md:grid-cols-3 items-stretch">
@@ -177,7 +197,7 @@
             <section id="areas" class="bg-surface scroll-mt-20">
                 <div class="mx-auto max-w-6xl px-4 py-16 md:py-20">
                     <div class="max-w-2xl mb-8">
-                        <h2 class="text-3xl md:text-4xl font-extrabold mb-3">مناطق بنغطيها</h2>
+                        <h2 class="text-3xl md:text-4xl font-extrabold mb-3">بتوصلوا لمنطقتي؟ المناطق اللي بنغطيها</h2>
                         <p class="text-muted text-lg">بنخدم {{ site('areas_label') }} والمناطق المحيطة. مش لاقي منطقتك؟ كلّمنا.</p>
                     </div>
 
@@ -228,7 +248,7 @@
         @case('faq')
             <section id="faq" class="mx-auto max-w-6xl px-4 py-16 md:py-20 scroll-mt-20">
                 <div class="max-w-2xl mb-10">
-                    <h2 class="text-3xl md:text-4xl font-extrabold mb-3">الأسئلة الشائعة</h2>
+                    <h2 class="text-3xl md:text-4xl font-extrabold mb-3">أسئلة شائعة عن صيانة التكييف</h2>
                     <p class="text-muted text-lg">أكتر أسئلة بتتسأل. مش لاقي إجابتك؟ ابعتلنا واتساب.</p>
                 </div>
                 <div class="max-w-3xl space-y-3">
