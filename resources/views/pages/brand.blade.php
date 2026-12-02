@@ -36,9 +36,23 @@
             </div>
             <div class="min-w-0">
                 <p class="text-muted font-semibold mb-1">صيانة وإصلاح تكييفات</p>
-                <h1 class="text-3xl md:text-4xl font-extrabold mb-3">صيانة تكييفات {{ $title }}</h1>
+                @php
+                    // لو فيه صفحة (ماركة × صيانة) منشورة، هي اللي تاخد «صيانة تكييفات {الماركة}»
+                    // والصفحة دي تبقى «هَب» الماركة لكل الخدمات (زي صفحات المناطق).
+                    $brandMaint = \App\Models\BrandServicePage::query()->published()
+                        ->where('brand_id', $brand->id)
+                        ->whereHas('service', fn ($q) => $q->where('slug', 'ac-maintenance'))
+                        ->first();
+                @endphp
+                <h1 class="text-3xl md:text-4xl font-extrabold mb-3">{{ $brandMaint ? 'خدمات تكييفات ' . $title : 'صيانة تكييفات ' . $title }}</h1>
                 @if ($subtitle)
                     <p class="text-muted text-lg leading-relaxed max-w-2xl">{{ $subtitle }}</p>
+                @endif
+                @if ($brandMaint)
+                    <a href="{{ url($brandMaint->path()) }}" style="color:#fff"
+                       class="mt-5 inline-flex items-center gap-2 rounded-full bg-brand hover:bg-brand-600 text-white font-bold px-6 py-3 transition-colors">
+                        صيانة تكييفات {{ $title }} — فني في نفس اليوم
+                    </a>
                 @endif
             </div>
         </div>
