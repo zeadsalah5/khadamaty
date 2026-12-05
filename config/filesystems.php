@@ -132,6 +132,16 @@ return [
             'report' => false,
         ],
 
+        // صور صفحات (منطقة × خدمة) — public/images/area-services (بتترفع من الداشبورد).
+        'area-services' => [
+            'driver' => 'local',
+            'root' => public_path('images/area-services'),
+            'url' => '/images/area-services',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         // صور معرض الأعمال (Portfolio) — public/images/portfolio.
         'portfolio' => [
             'driver' => 'local',

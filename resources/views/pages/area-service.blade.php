@@ -60,6 +60,16 @@
         </div>
     </header>
 
+    {{-- ============ صورة الصفحة (بتترفع من الداشبورد) ============ --}}
+    @if (filled($page->image))
+        <figure class="mx-auto max-w-6xl px-4 pb-8">
+            <img src="{{ asset('images/area-services/' . $page->image) }}"
+                 alt="{{ $page->image_alt ?: ($page->h1 ?: $title) }}"
+                 width="1200" height="675" fetchpriority="high" decoding="async"
+                 class="w-full max-w-4xl aspect-video object-cover rounded-2xl border border-line">
+        </figure>
+    @endif
+
     {{-- ============ المقدمة ============ --}}
     @if (filled($page->intro))
         <section class="mx-auto max-w-6xl px-4 pb-4">

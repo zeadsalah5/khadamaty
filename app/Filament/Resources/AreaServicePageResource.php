@@ -66,6 +66,21 @@ class AreaServicePageResource extends Resource
                         ->addActionLabel('إضافة سؤال')->columnSpanFull(),
                 ]),
 
+            Forms\Components\Section::make('صورة الصفحة')
+                ->description('صورة حقيقية من الشغل في المنطقة دي، بتظهر في أول الصفحة. بتتحوّل WebP تلقائياً.')
+                ->schema([
+                    Forms\Components\FileUpload::make('image')
+                        ->label('الصورة')
+                        ->image()->disk('area-services')->visibility('public')->maxSize(8192)
+                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                        ->saveUploadedFileUsing(fn ($file) => \App\Support\ImageUploads::storeWebp($file, 'area-services'))
+                        ->imagePreviewHeight('150'),
+                    Forms\Components\TextInput::make('image_alt')
+                        ->label('وصف الصورة (alt)')->maxLength(160)
+                        ->requiredWith('image')
+                        ->helperText('مثال: فني بيغسل تكييف سبليت في شقة بالتجمع الخامس'),
+                ])->columns(2),
+
             Forms\Components\Section::make('السعر والمدة (يملأها صاحب الموقع)')
                 ->description('اختياريان ومبيمنعوش النشر.')
                 ->schema([

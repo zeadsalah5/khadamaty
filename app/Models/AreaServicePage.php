@@ -20,7 +20,7 @@ class AreaServicePage extends Model
 
     protected $fillable = [
         'area_id', 'service_id',
-        'h1', 'intro', 'steps', 'faqs',
+        'h1', 'intro', 'steps', 'faqs', 'image', 'image_alt',
         'price_note', 'duration_note',
         'seo_title', 'seo_description',
         'is_published', 'published_at',
