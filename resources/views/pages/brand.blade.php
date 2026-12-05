@@ -81,10 +81,9 @@
     {{-- ============ المقدمة ============ --}}
     @if (filled($brand->intro))
         <section class="mx-auto max-w-6xl px-4 pb-4">
-            <div class="max-w-3xl space-y-4 text-lg leading-loose text-ink/90">
-                @foreach (preg_split('/\n\s*\n/', trim($brand->intro)) as $para)
-                    <p>{{ $para }}</p>
-                @endforeach
+            {{-- Markdown آمن: جداول وعناوين وقوايم ولينكات بتتعرض صح --}}
+            <div class="max-w-3xl article-body">
+                {!! \App\Support\ArticleContent::fromMarkdown((string) $brand->intro)->html !!}
             </div>
         </section>
     @endif

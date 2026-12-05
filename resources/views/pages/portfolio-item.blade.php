@@ -37,10 +37,9 @@
     {{-- التفاصيل --}}
     @if (filled($project->body))
         <section class="mx-auto max-w-3xl px-4 pb-6">
-            <div class="space-y-4 text-lg leading-loose text-ink/90">
-                @foreach (preg_split('/\n\s*\n/', trim($project->body)) as $para)
-                    <p>{{ $para }}</p>
-                @endforeach
+            {{-- Markdown آمن: جداول وعناوين وقوايم ولينكات بتتعرض صح --}}
+            <div class="article-body">
+                {!! \App\Support\ArticleContent::fromMarkdown((string) $project->body)->html !!}
             </div>
         </section>
     @endif
