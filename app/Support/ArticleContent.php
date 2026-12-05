@@ -30,6 +30,11 @@ class ArticleContent
             return new self('', [], 1);
         }
 
+        // جدول مكتوب لازق في فقرة (من غير سطر فاضي قبله) مابيتعرفش كجدول في GFM —
+        // بنضيف السطر الفاضي تلقائياً قبل أول صف «| … |» عشان الجدول يتعرض جدول حقيقي.
+        $markdown = str_replace("\r\n", "\n", $markdown);
+        $markdown = preg_replace('/^([^|\n][^\n]*)\n(\|[^\n]*\|[ \t]*\n\|[ \t:|-]+\|)/m', "$1\n\n$2", $markdown);
+
         // الافتراضي في league/commonmark هو html_input=allow + allow_unsafe_links=true،
         // يعني الـ HTML الخام (<script>، <img onerror>...) وروابط javascript: بتتعرض زي ما هي.
         // بنمرّر options صريحة عشان الـ HTML الخام يتشال والروابط الخطرة تتمنع — المصدر Markdown بس.

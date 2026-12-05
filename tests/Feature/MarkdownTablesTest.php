@@ -22,4 +22,13 @@ class MarkdownTablesTest extends TestCase
             ->assertSee('<td>صيانة</td>', false)
             ->assertSee('href="/areas"', false);
     }
+
+    public function test_table_glued_to_paragraph_still_renders(): void
+    {
+        $html = \App\Support\ArticleContent::fromMarkdown("الأسعار:
+| الخدمة | السعر |
+|---|---|
+| صيانة | 450 ج |")->html;
+        $this->assertStringContainsString('<table>', $html);
+    }
 }
