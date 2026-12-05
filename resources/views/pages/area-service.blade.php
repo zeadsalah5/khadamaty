@@ -19,9 +19,13 @@
         // لو البودي (المقدمة) فيه قسم أسئلة أو خطوات، بلوكات القالب المقابلة بتختفي عشان ماتتكررش.
         $introMd = (string) $page->intro;
         $bodyOnly = (bool) $page->body_only; // من الداشبورد: البودي هو المحتوى الكامل
-        $bodyHasFaq = $bodyOnly || (bool) preg_match('/^##+\s*[^\n]*(أسئلة|اسئلة|شائعة)/mu', $introMd);
-        $bodyHasSteps = $bodyOnly || (bool) preg_match('/^##+\s*[^\n]*(بنشتغل|خطوات|إزاي بن)/mu', $introMd);
-        $schemaFaqs = $bodyHasFaq ? \App\Support\ArticleLinks::faqs($introMd) : ($page->faqs ?? []);
+        // أقسام القالب بتفضل تحت النص المخصوص دايماً؛ بتتشال بس لو اتفعّل «body_only» من الداشبورد (افتراضياً مقفول).
+        $bodyHasFaq = $bodyOnly;
+        $bodyHasSteps = $bodyOnly;
+        $bodyHasCta = (bool) preg_match('/^##+\s*(احجز|اطلب|اتصل)/mu', $introMd);
+        $bodyFaqs = \App\Support\ArticleLinks::faqs($introMd);
+        $schemaFaqs = ($bodyOnly ? collect($bodyFaqs) : collect($page->faqs ?? [])->merge($bodyFaqs))
+            ->unique(fn ($f) => trim((string) ($f['q'] ?? '')))->values()->all();
     @endphp
     @if (! empty($schemaFaqs))
         <x-schema.faq-page :items="$schemaFaqs" />
@@ -186,6 +190,7 @@
         <div class="mx-auto max-w-4xl px-4 py-16 md:py-20">
             <x-booking-form
                 :heading="'احجز ' . $service->name_ar . ' في ' . $area->name_ar"
+                :hide-heading="$bodyHasCta"
                 sub="قولنا بياناتك والوقت المناسب، وهنتواصل معاك نأكد المعاد والسعر التقريبي."
                 :service="$bookingService"
                 :area="$area->name_ar"

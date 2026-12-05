@@ -17,8 +17,14 @@
     @php
         // «بودي» مكتوب من الداشبورد (فيه عناوين ##) = هو المصدر الوحيد للمحتوى،
         // فأقسام القالب الجاهزة بتختفي عشان المواضيع ماتتكررش.
-        $bodyMode = filled($area->intro) && preg_match('/^##\s/m', (string) $area->intro);
-        $schemaFaqs = $bodyMode ? \App\Support\ArticleLinks::faqs((string) $area->intro) : ($area->faqs ?? []);
+        // النص المخصوص بيتعرض الأول، وأقسام القالب تفضل تحته دايماً.
+        $bodyMode = false;
+        $introMd = (string) $area->intro;
+        // دعوة الحجز تتعرض مرة واحدة: لو النص المخصوص فيه قسم «احجز/اطلب/اتصل» قسم الحجز الجاهز بيتشال.
+        $bodyHasCta = (bool) preg_match('/^##+\s*(احجز|اطلب|اتصل)/mu', $introMd);
+        // FAQPage = أسئلة القالب + أي أسئلة في النص المخصوص (من غير تكرار).
+        $schemaFaqs = collect($area->faqs ?? [])->merge(\App\Support\ArticleLinks::faqs($introMd))
+            ->unique(fn ($f) => trim((string) ($f['q'] ?? '')))->values()->all();
     @endphp
     @if (! empty($schemaFaqs))
         <x-schema.faq-page :items="$schemaFaqs" />
@@ -230,6 +236,7 @@
         <div class="mx-auto max-w-4xl px-4 py-16 md:py-20">
             <x-booking-form
                 :heading="'احجز فني في ' . $title"
+                :hide-heading="$bodyHasCta"
                 sub="قولنا بياناتك والخدمة والوقت المناسب، وهنتواصل معاك نأكد المعاد والسعر التقريبي."
                 :area="$title" />
         </div>

@@ -5,6 +5,7 @@
     'area'          => null,   // اسم منطقة يتحدد مبدئياً في القايمة
     'brand'         => null,   // الماركة اللي جه منها العميل (صفحة ماركة/ماركة×خدمة)
     'showAppliance' => true,   // إظهار اختيار نوع الجهاز
+    'hideHeading'   => false,  // true = من غير عنوان (لما الصفحة فيها دعوة حجز في النص المخصوص)
 ])
 
 {{--
@@ -16,6 +17,7 @@
 @php $svc = old('service', $service); $areaVal = old('area', $area); @endphp
 
 <div class="bg-white rounded-3xl p-6 md:p-10 shadow-2xl">
+    @unless ($hideHeading)
     <div class="text-center mb-8">
         <h2 class="text-3xl md:text-4xl font-extrabold mb-2">
             @if ($heading)
@@ -28,6 +30,7 @@
         </h2>
         <p class="text-muted text-lg">{{ $sub }}</p>
     </div>
+    @endunless
 
     @if (session('booking_success'))
         <div class="mb-6 rounded-xl bg-accent/10 border border-accent/30 text-accent-600 px-5 py-4 text-center font-semibold" role="status">

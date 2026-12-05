@@ -32,16 +32,30 @@ class AreaBodyModeTest extends TestCase
             ->assertSee('سؤال القالب؟');
     }
 
-    public function test_body_with_headings_hides_template_sections_and_custom_h1(): void
+    public function test_custom_body_shows_first_and_template_sections_stay(): void
     {
         $area = $this->area();
-        $area->forceFill(['h1' => 'فني تكييف تجريبي', 'intro' => "مقدمة.\n\n## أسئلة شائعة\n\n**سؤال البودي؟** إجابة البودي."])->saveQuietly();
+        $area->forceFill(['h1' => 'فني تكييف تجريبي', 'intro' => "مقدمة.
+
+## أسئلة شائعة
+
+**سؤال البودي؟** إجابة البودي.
+
+## احجز فني
+
+اتصل بينا."])->saveQuietly();
         \App\Support\ContentCache::flush();
 
-        $this->get('/areas/'.$area->slug)->assertOk()
+        $html = $this->get('/areas/'.$area->slug)->assertOk()
             ->assertSee('فني تكييف تجريبي')
             ->assertSee('سؤال البودي؟')
-            ->assertDontSee('مشكلة قالب جاهزة')
-            ->assertDontSee('سؤال القالب؟');
+            ->assertSee('مشكلة قالب جاهزة')
+            ->assertSee('سؤال القالب؟')
+            ->assertSee('FAQPage', false)
+            ->getContent();
+
+        $this->assertSame(1, substr_count($html, 'احجز فني في '.$area->name_ar), 'دعوة الحجز تتعرض مرة واحدة (زرار الهيرو بس، من غير عنوان فورم الحجز).');
+
+        $this->assertLessThan(strpos($html, 'مشكلة قالب جاهزة'), strpos($html, 'سؤال البودي؟'), 'النص المخصوص لازم ييجي قبل أقسام القالب.');
     }
 }
