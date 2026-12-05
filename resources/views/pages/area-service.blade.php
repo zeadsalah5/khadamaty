@@ -15,8 +15,16 @@
         :areaServed="$area->name_ar"
         :priceNote="$page->price_note" />
 
-    @if (! empty($page->faqs))
-        <x-schema.faq-page :items="$page->faqs" />
+    @php
+        // لو البودي (المقدمة) فيه قسم أسئلة أو خطوات، بلوكات القالب المقابلة بتختفي عشان ماتتكررش.
+        $introMd = (string) $page->intro;
+        $bodyOnly = (bool) $page->body_only; // من الداشبورد: البودي هو المحتوى الكامل
+        $bodyHasFaq = $bodyOnly || (bool) preg_match('/^##+\s*[^\n]*(أسئلة|اسئلة|شائعة)/mu', $introMd);
+        $bodyHasSteps = $bodyOnly || (bool) preg_match('/^##+\s*[^\n]*(بنشتغل|خطوات|إزاي بن)/mu', $introMd);
+        $schemaFaqs = $bodyHasFaq ? \App\Support\ArticleLinks::faqs($introMd) : ($page->faqs ?? []);
+    @endphp
+    @if (! empty($schemaFaqs))
+        <x-schema.faq-page :items="$schemaFaqs" />
     @endif
 @endpush
 
@@ -73,7 +81,7 @@
     {{-- ============ المقدمة ============ --}}
     @if (filled($page->intro))
         <section class="mx-auto max-w-6xl px-4 pb-4">
-            @if (preg_match('/^(## |\|)/m', $page->intro))
+            @if (true)
                 {{-- مقدمة طويلة بعناوين/جداول: Markdown آمن (نفس محرّك المقالات) --}}
                 <div class="max-w-3xl article-body">
                     {!! \App\Support\ArticleContent::fromMarkdown($page->intro)->html !!}
@@ -89,7 +97,7 @@
     @endif
 
     {{-- ============ إزاي بنشتغل ============ --}}
-    @if (! empty($page->steps))
+    @if (! $bodyHasSteps && ! empty($page->steps))
         <section class="bg-surface scroll-mt-20">
             <div class="mx-auto max-w-6xl px-4 py-12 md:py-16">
                 <h2 class="text-2xl md:text-3xl font-extrabold mb-8">إزاي بنشتغل في {{ $area->name_ar }}</h2>
@@ -135,7 +143,7 @@
     @endif
 
     {{-- ============ الأسئلة الشائعة ============ --}}
-    @if (! empty($page->faqs))
+    @if (! $bodyHasFaq && ! empty($page->faqs))
         <section class="mx-auto max-w-6xl px-4 py-12 md:py-16">
             <h2 class="text-2xl md:text-3xl font-extrabold mb-6">أسئلة شائعة عن {{ $title }}</h2>
             <div class="max-w-3xl space-y-3">

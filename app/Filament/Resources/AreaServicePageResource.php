@@ -46,6 +46,10 @@ class AreaServicePageResource extends Resource
                 ->description('الصفحة ماتتنشرش غير لما العنوان والمقدمة والأسئلة يكونوا متملّيين + مراجعة + صفر TODO.')
                 ->schema([
                     Forms\Components\TextInput::make('h1')->label('العنوان (H1)')->required()->maxLength(255)->columnSpanFull(),
+                    Forms\Components\Toggle::make('body_only')
+                        ->label('البودي هو المحتوى الكامل (إخفاء «إزاي بنشتغل» والأسئلة الجاهزة)')
+                        ->helperText('شغّلها لو كتبت المحتوى كله في المقدمة وماعايزش بلوكات القالب تتكرر تحته.')
+                        ->inline(false)->columnSpanFull(),
                     Forms\Components\MarkdownEditor::make('intro')->label('المقدمة (أول فقرة)')
                         ->columnSpanFull()->disableToolbarButtons(['attachFiles']),
                     Forms\Components\Repeater::make('steps')->label('إزاي بنشتغل (الخطوات)')

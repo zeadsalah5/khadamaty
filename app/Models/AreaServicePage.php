@@ -20,7 +20,7 @@ class AreaServicePage extends Model
 
     protected $fillable = [
         'area_id', 'service_id',
-        'h1', 'intro', 'steps', 'faqs', 'image', 'image_alt',
+        'h1', 'intro', 'body_only', 'steps', 'faqs', 'image', 'image_alt',
         'price_note', 'duration_note',
         'seo_title', 'seo_description',
         'is_published', 'published_at',
@@ -35,6 +35,7 @@ class AreaServicePage extends Model
         'similarity_ack_at' => 'datetime',
         'steps'             => 'array',
         'faqs'              => 'array',
+        'body_only'         => 'boolean',
     ];
 
     public function area(): BelongsTo

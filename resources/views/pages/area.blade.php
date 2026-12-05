@@ -14,8 +14,14 @@
         :url="$canonical"
         :areaServed="$area->name_ar" />
 
-    @if (! empty($area->faqs))
-        <x-schema.faq-page :items="$area->faqs" />
+    @php
+        // «بودي» مكتوب من الداشبورد (فيه عناوين ##) = هو المصدر الوحيد للمحتوى،
+        // فأقسام القالب الجاهزة بتختفي عشان المواضيع ماتتكررش.
+        $bodyMode = filled($area->intro) && preg_match('/^##\s/m', (string) $area->intro);
+        $schemaFaqs = $bodyMode ? \App\Support\ArticleLinks::faqs((string) $area->intro) : ($area->faqs ?? []);
+    @endphp
+    @if (! empty($schemaFaqs))
+        <x-schema.faq-page :items="$schemaFaqs" />
     @endif
 @endpush
 
@@ -32,7 +38,7 @@
             <div class="min-w-0">
                 <p class="text-muted font-semibold mb-1">فني تكييف في {{ $title }}</p>
                 {{-- الصفحة دي «هَب» المنطقة لكل الخدمات؛ كلمة «صيانة تكييفات {المنطقة}» ليها صفحة مخصصة (لينك تحت). --}}
-                <h1 class="text-3xl md:text-4xl font-extrabold mb-3">خدمات التكييف في {{ $title }}</h1>
+                <h1 class="text-3xl md:text-4xl font-extrabold mb-3">{{ filled($area->h1) ? $area->h1 : 'خدمات التكييف في ' . $title }}</h1>
                 <p class="text-muted text-lg leading-relaxed max-w-2xl">
                     {{ $subtitle ?: ('فني تكييف قريب منك في ' . $title . ' — صيانة وغسيل وشحن وتركيب وإصلاح أعطال، والدفع بعد الشغل.') }}
                 </p>
@@ -77,16 +83,15 @@
     {{-- ============ المقدمة (طبيعة المنطقة والمباني) ============ --}}
     @if (filled($area->intro))
         <section class="mx-auto max-w-6xl px-4 pb-4">
-            <div class="max-w-3xl space-y-4 text-lg leading-loose text-ink/90">
-                @foreach (preg_split('/\n\s*\n/', trim($area->intro)) as $para)
-                    <p>{{ $para }}</p>
-                @endforeach
+            {{-- Markdown آمن: اللينكات والعناوين بتظهر صح (مفيش HTML خام) --}}
+            <div class="max-w-3xl article-body">
+                {!! \App\Support\ArticleContent::fromMarkdown((string) $area->intro)->html !!}
             </div>
         </section>
     @endif
 
     {{-- ============ مشاكل التكييف الشائعة في المنطقة ============ --}}
-    @if (! empty($area->common_problems))
+    @if (! $bodyMode && ! empty($area->common_problems))
         <section class="bg-surface scroll-mt-20">
             <div class="mx-auto max-w-6xl px-4 py-12 md:py-16">
                 <div class="max-w-2xl mb-6">
@@ -108,7 +113,7 @@
     @endif
 
     {{-- ============ الخدمات الأكثر طلباً في المنطقة ============ --}}
-    @if ($services->isNotEmpty())
+    @if (! $bodyMode && $services->isNotEmpty())
         <section class="mx-auto max-w-6xl px-4 py-12 md:py-16">
             <h2 class="text-2xl md:text-3xl font-extrabold mb-6">الخدمات الأكثر طلباً في {{ $title }}</h2>
             <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -138,6 +143,7 @@
     @endif
 
     {{-- ============ أشهر الأحياء + زمن الوصول ============ --}}
+    @if (! $bodyMode)
     <section class="mx-auto max-w-6xl px-4 pb-4">
         <div class="grid gap-8 lg:grid-cols-2">
             @if (! empty($area->neighborhoods))
@@ -169,7 +175,10 @@
         </div>
     </section>
 
+    @endif
+
     {{-- ============ الماركات اللي بنصلّحها ============ --}}
+    @if (! $bodyMode)
     <section class="mx-auto max-w-6xl px-4 py-12 md:py-16">
         <div class="max-w-2xl mb-6">
             <h2 class="text-2xl md:text-3xl font-extrabold mb-2">بنصلّح كل الماركات في {{ $title }}</h2>
@@ -194,9 +203,10 @@
         </a>
         @include('pages.partials.hub-link')
     </section>
+    @endif
 
     {{-- ============ الأسئلة الشائعة ============ --}}
-    @if (! empty($area->faqs))
+    @if (! $bodyMode && ! empty($area->faqs))
         <section class="bg-surface scroll-mt-20">
             <div class="mx-auto max-w-6xl px-4 py-12 md:py-16">
                 <h2 class="text-2xl md:text-3xl font-extrabold mb-6">أسئلة من عملاء {{ $title }}</h2>

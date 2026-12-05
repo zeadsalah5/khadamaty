@@ -38,6 +38,9 @@ class AreaResource extends Resource
                         ->required()->unique(ignoreRecord: true)
                         ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->maxLength(255)
                         ->helperText('بيظهر في /areas/...'),
+                    Forms\Components\TextInput::make('h1')->label('العنوان الكبير في الصفحة (H1)')
+                        ->maxLength(120)->columnSpanFull()
+                        ->helperText('اختياري. مثال: «فني تكييف التجمع الخامس». فاضي = «خدمات التكييف في [المنطقة]».'),
                     Forms\Components\Textarea::make('excerpt')->label('الملخّص')->rows(2)->maxLength(300)->columnSpanFull(),
                     Forms\Components\MarkdownEditor::make('intro')->label('المقدمة (طبيعة المنطقة)')
                         ->columnSpanFull()->disableToolbarButtons(['attachFiles']),

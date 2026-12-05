@@ -11,7 +11,7 @@ class Area extends Model
     use HasReviewWorkflow, Publishable;
 
     protected $fillable = [
-        'slug', 'name_ar', 'excerpt', 'intro',
+        'slug', 'name_ar', 'h1', 'excerpt', 'intro',
         'common_problems', 'neighborhoods', 'top_services', 'eta_note', 'faqs',
         'delivers', 'delivery_fee', 'delivery_note',
         'seo_title', 'seo_description',
