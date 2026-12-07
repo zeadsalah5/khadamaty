@@ -15,6 +15,14 @@
 @section('content')
     <x-page-hero :title="$title" :subtitle="$subtitle ?? null" :breadcrumbs="$breadcrumbs ?? []" />
 
+    @if ($isIndex ?? false)
+        {{-- لينك ثابت لأهم مقال (لصفحة المدونة الرئيسية بس، مش التصنيفات) --}}
+        <p class="mx-auto max-w-6xl px-4 -mt-2 pb-6 text-muted text-lg leading-relaxed">
+            لو بتجهّز شقة جديدة، ابدأ بـ
+            <a href="{{ url('/blog/ac-pipes-installation-egypt') }}" class="font-bold text-brand hover:underline">تأسيس مواسير التكييف قبل التشطيب: الأسعار والخطوات</a>
+        </p>
+    @endif
+
     {{-- ============ تنقّل التصنيفات ============ --}}
     @if ($categories->isNotEmpty())
         <nav class="mx-auto max-w-6xl px-4 pb-8" aria-label="تصنيفات المدونة">

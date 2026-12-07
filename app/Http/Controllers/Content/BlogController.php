@@ -48,6 +48,7 @@ class BlogController extends PageController
         return view('pages.blog-index', [
             'title' => $this->indexTitle,
             'subtitle' => $this->indexSubtitle,
+            'isIndex' => true,
             'posts' => $posts,
             'categories' => $this->categoriesWithCounts(),
             'activeCat' => null,

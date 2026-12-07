@@ -8,6 +8,45 @@
     متغيرات: $breadcrumbs, $priceRows (Collection من Service)
 --}}
 
+@push('schema')
+    @php
+        // OfferCatalog: عرض لكل خدمة بسعر ظاهر في الجدول، بـ UnitPriceSpecification و minPrice
+        // (أقل رقم مكتوب في ملاحظة السعر نفسها — مش رقم ثابت). الخدمة اللي مالهاش رقم بتتشال.
+        $offerBase = rtrim(app(\App\Support\Seo::class)->baseUrl(), '/');
+        $offers = $priceRows->map(function ($row) use ($offerBase) {
+            $min = price_from_note($row->price_note);
+            if ($min === null) {
+                return null;
+            }
+
+            return [
+                '@type' => 'Offer',
+                'itemOffered' => [
+                    '@type' => 'Service',
+                    'name' => $row->name_ar,
+                    'url' => $offerBase . '/services/' . $row->slug,
+                ],
+                'priceSpecification' => [
+                    '@type' => 'UnitPriceSpecification',
+                    'minPrice' => $min,
+                    'priceCurrency' => 'EGP',
+                ],
+                'availability' => 'https://schema.org/InStock',
+            ];
+        })->filter()->values()->all();
+    @endphp
+    @if (! empty($offers))
+        <x-schema.graph :data="[
+            '@context' => 'https://schema.org',
+            '@type' => 'OfferCatalog',
+            'name' => 'أسعار خدمات التكييف',
+            'url' => $offerBase . '/prices',
+            'provider' => ['@id' => $offerBase . '/#business'],
+            'itemListElement' => $offers,
+        ]" />
+    @endif
+@endpush
+
 @section('content')
     <x-page-hero
         title="الأسعار والباقات"
