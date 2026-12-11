@@ -23,7 +23,10 @@
 
 {{-- ============ الحاسبة ============ --}}
 <section class="mx-auto max-w-4xl px-4 pb-6">
+    {{-- المقاسات والمعامل من الداشبورد (AcCalculator) — الـ JS بيقراهم من هنا مش من البيلد --}}
+    @php $calcJs = \Illuminate\Support\Arr::only($calc, ['btuPerM2', 'peopleBtu', 'sizes', 'overLabel']); @endphp
     <form class="rounded-3xl border border-line bg-white p-6 md:p-8 shadow-sm" data-ac-calc novalidate
+          data-ac-config="{{ json_encode($calcJs, JSON_UNESCAPED_UNICODE) }}"
           aria-label="حاسبة قدرة التكييف">
         <div class="grid gap-5 sm:grid-cols-2">
             <div>
@@ -81,7 +84,9 @@
          role="region" aria-live="polite" aria-label="نتيجة الحساب">
         <div class="flex flex-wrap items-end gap-x-6 gap-y-2">
             <div>
-                <p class="text-muted font-semibold mb-1">القدرة المناسبة تقريباً</p>
+                {{-- فوق آخر درجة في السلم «تقريباً» بتتشال (الـ JS بيبدّل بين النصين دول) --}}
+                <p class="text-muted font-semibold mb-1" data-ac-hp-label
+                   data-label-normal="القدرة المناسبة تقريباً" data-label-over="القدرة المناسبة">القدرة المناسبة تقريباً</p>
                 <p class="text-4xl md:text-5xl font-extrabold text-accent-600" data-ac-hp>—</p>
             </div>
             <div class="text-muted">
@@ -118,17 +123,10 @@
 
         <h2>دليل سريع: المساحة ← القدرة المقترحة</h2>
         <p>كتقدير مبدئي (بسقف وتعرّض عاديين):</p>
-        <table>
-            <thead>
-                <tr><th>مساحة الغرفة التقريبية</th><th>القدرة المقترحة</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>حتى ١٥ م²</td><td>١.٥ حصان</td></tr>
-                <tr><td>١٦ – ٢٢ م²</td><td>٢.٢٥ حصان</td></tr>
-                <tr><td>٢٣ – ٣٠ م²</td><td>٣ حصان</td></tr>
-                <tr><td>٣١ – ٤٥ م²</td><td>٤ – ٥ حصان</td></tr>
-            </tbody>
-        </table>
+        {{-- بلوكات نص بتتولّد من نفس مقاسات الحاسبة ومعاملها (إعدادات الموقع) — الأرقام في مكان واحد بس --}}
+        @foreach ($calc['guide'] as $row)
+            <p data-ac-guide><strong>{{ $row['area'] }}</strong><br>القدرة المقترحة: {{ $row['hp'] }}</p>
+        @endforeach
         <p>لو محتار بين قدرتين، أو الغرفة ظروفها خاصة (آخر دور، واجهة زجاج، مطبخ مفتوح)، <a href="/blog/best-ac-types-egypt">دليل اختيار نوع التكييف</a> بيساعدك، ويفضل تاخد رأي <a href="/services/ac-installation">فني تركيب</a> قبل الشراء.</p>
 
         <h2>أسئلة شائعة</h2>

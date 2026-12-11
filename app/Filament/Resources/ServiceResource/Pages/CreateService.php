@@ -8,6 +8,8 @@ use Filament\Resources\Pages\CreateRecord;
 
 class CreateService extends CreateRecord
 {
+    use \App\Filament\Resources\Concerns\AcceptsSaveOnCreate;
+
     use GuardsReviewWorkflow;
 
     protected static string $resource = ServiceResource::class;

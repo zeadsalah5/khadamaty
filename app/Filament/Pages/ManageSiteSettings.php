@@ -68,6 +68,8 @@ class ManageSiteSettings extends Page implements HasForms
             'gtm_id' => 'seo',
             'meta_pixel_id' => 'seo',
             'custom_head' => 'seo',
+            'ac_calc_btu_per_m2' => 'calculator',
+            'ac_calc_sizes' => 'calculator',
         ];
     }
 
@@ -225,6 +227,30 @@ class ManageSiteSettings extends Page implements HasForms
                     Forms\Components\Textarea::make('custom_head')
                         ->label('كود إضافي للـ <head> (اختياري)')->rows(4)
                         ->helperText('كود يتحقن داخل <head>. للأدمن الموثوق فقط.'),
+                ])->columns(2),
+
+                Forms\Components\Tabs\Tab::make('حاسبة التكييف')->schema([
+                    Forms\Components\Placeholder::make('ac_calc_hint')
+                        ->label('')
+                        ->content('القدرات اللي الحاسبة (/ac-calculator) بتقترحها وجدول «الدليل السريع» في نفس الصفحة. خلّيها مطابقة لسلم أسعار التركيب والشحن — أي قدرة مش هنا مش هتطلع للزائر.')
+                        ->columnSpanFull(),
+                    Forms\Components\TextInput::make('ac_calc_btu_per_m2')
+                        ->label('الحِمل لكل متر مربع (BTU)')->numeric()->minValue(300)->maxValue(2000)
+                        ->helperText('لغرفة بسقف 2.8م وتعرّض عادي. الافتراضي 800.'),
+                    Forms\Components\Repeater::make('ac_calc_sizes')
+                        ->label('القدرات المتاحة')
+                        ->schema([
+                            Forms\Components\TextInput::make('hp')->label('القدرة (حصان)')->required()->maxLength(10)
+                                ->placeholder('1.5'),
+                            Forms\Components\TextInput::make('btu')->label('BTU')->numeric()->required()
+                                ->minValue(5000)->maxValue(200000)->placeholder('12000'),
+                        ])
+                        ->columns(2)
+                        ->reorderable()
+                        ->itemLabel(fn (array $state): ?string => filled($state['hp'] ?? null) ? $state['hp'] . ' حصان' : null)
+                        ->addActionLabel('إضافة قدرة')
+                        ->helperText('بتترتّب تلقائياً من الأصغر للأكبر. لو القايمة فاضية بترجع للقيم الافتراضية (1.5 / 2.25 / 3 / 5 حصان).')
+                        ->columnSpanFull(),
                 ])->columns(2),
 
                 Forms\Components\Tabs\Tab::make('الضمان')->schema([

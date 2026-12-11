@@ -8,6 +8,8 @@ use Filament\Resources\Pages\CreateRecord;
 
 class CreateVendor extends CreateRecord
 {
+    use \App\Filament\Resources\Concerns\AcceptsSaveOnCreate;
+
     use GuardsCompleteness;
 
     protected static string $resource = VendorResource::class;

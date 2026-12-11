@@ -183,19 +183,22 @@ function initAcCalculator() {
     const result = document.querySelector('[data-ac-result]');
     const errEl = form.querySelector('[data-ac-error]');
     const hpEl = result.querySelector('[data-ac-hp]');
+    const hpLabelEl = result.querySelector('[data-ac-hp-label]');
     const btuEl = result.querySelector('[data-ac-btu]');
     const areaEl = result.querySelector('[data-ac-area]');
     const noteEl = result.querySelector('[data-ac-note]');
 
-    // مقاسات السوق المصري (BTU ← الحصان)، تصاعدي.
-    const sizes = [
-        { btu: 9000, hp: '١ حصان' },
-        { btu: 12000, hp: '١.٥ حصان' },
-        { btu: 18000, hp: '٢.٢٥ حصان' },
-        { btu: 24000, hp: '٣ حصان' },
-        { btu: 30000, hp: '٤ حصان' },
-        { btu: 36000, hp: '٥ حصان' },
-    ];
+    // المقاسات والمعامل جايين من الصفحة (data-ac-config ← الداشبورد/الكونفيج) عشان يطابقوا سلم الأسعار.
+    // مفيش مقاسات ثابتة هنا: لو البيانات ناقصة الحاسبة مبتشتغلش بدل ما تطلع قدرة مش موجودة.
+    let cfg = {};
+    try { cfg = JSON.parse(form.dataset.acConfig || '{}'); } catch (_) { cfg = {}; }
+    const sizes = (Array.isArray(cfg.sizes) ? cfg.sizes : [])
+        .filter((s) => s && s.btu > 0 && s.label)
+        .sort((a, b) => a.btu - b.btu);
+    const btuPerM2 = Number(cfg.btuPerM2) > 0 ? Number(cfg.btuPerM2) : 0;
+    const peopleBtu = Number(cfg.peopleBtu) > 0 ? Number(cfg.peopleBtu) : 0;
+    if (!sizes.length || !btuPerM2) return;
+    const maxBtu = sizes[sizes.length - 1].btu;
     const sunFactor = { low: 0.9, medium: 1.0, high: 1.15 };
     const fmt = (n) => n.toLocaleString('ar-EG');
 
@@ -220,14 +223,18 @@ function initAcCalculator() {
         const area = L * W;
         const heightFactor = Math.max(1, H / 2.8);
         const sf = sunFactor[sun] || 1;
-        let btu = area * 600 * heightFactor * sf;
-        if (people > 2) { btu += (people - 2) * 600; }
+        let btu = area * btuPerM2 * heightFactor * sf;
+        if (people > 2) { btu += (people - 2) * peopleBtu; }
 
         const btuRounded = Math.round(btu / 500) * 500;
-        const overMax = btu > 36000;
+        const overMax = btu > maxBtu;
         const pick = sizes.find((s) => btu <= s.btu) || sizes[sizes.length - 1];
 
-        hpEl.textContent = overMax ? 'أكتر من ٥ حصان' : pick.hp;
+        hpEl.textContent = overMax ? (cfg.overLabel || pick.label) : pick.label;
+        if (hpLabelEl) {
+            const lbl = overMax ? hpLabelEl.dataset.labelOver : hpLabelEl.dataset.labelNormal;
+            if (lbl) hpLabelEl.textContent = lbl;
+        }
         btuEl.textContent = '≈ ' + fmt(btuRounded) + ' BTU';
         areaEl.textContent = fmt(Math.round(area * 10) / 10) + ' م²';
         noteEl.textContent = overMax
@@ -265,6 +272,45 @@ function initContactClickTracking() {
     }, { capture: true });
 }
 
+/* ========== فورم بيتبعت مرة واحدة (data-submit-once) ==========
+   الزرار بيتقفل ويكتب data-loading-text أول ما الطلب يبدأ (مفيش إرسال مرتين بالدبل كليك)،
+   وبيرجع يشتغل لو الزائر رجع للصفحة بزرار Back (bfcache).
+   ولو الصفحة رجعت بأخطاء: التركيز بيروح لأول خانة فيها aria-invalid. */
+function initSubmitOnce() {
+    const forms = document.querySelectorAll('form[data-submit-once]');
+    if (!forms.length) return;
+
+    const reset = () => forms.forEach((form) => {
+        const btn = form.querySelector('[type="submit"]');
+        if (btn && btn.dataset.idleText) {
+            btn.disabled = false;
+            btn.removeAttribute('aria-busy');
+            btn.textContent = btn.dataset.idleText;
+        }
+    });
+
+    forms.forEach((form) => {
+        form.addEventListener('submit', () => {
+            const btn = form.querySelector('[type="submit"]');
+            if (!btn || btn.disabled) return;
+            btn.dataset.idleText = btn.textContent.trim();
+            btn.disabled = true;
+            btn.setAttribute('aria-busy', 'true');
+            if (btn.dataset.loadingText) btn.textContent = btn.dataset.loadingText;
+        });
+
+        // بعد الـ load: الانتقال لـ #write بيرجّع التركيز للصفحة نفسها، فلازم نركّز بعده.
+        const firstInvalid = form.querySelector('[aria-invalid="true"]');
+        if (firstInvalid) {
+            const focusIt = () => setTimeout(() => firstInvalid.focus(), 50);
+            if (document.readyState === 'complete') focusIt();
+            else window.addEventListener('load', focusIt, { once: true });
+        }
+    });
+
+    window.addEventListener('pageshow', (e) => { if (e.persisted) reset(); });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initMobileMenu();
     initTransparentHeader();
@@ -273,4 +319,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initServicePreselect();
     document.querySelectorAll('[data-diagnose]').forEach(initDiagnose);
     initContactClickTracking();
+    initSubmitOnce();
 });

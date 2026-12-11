@@ -53,6 +53,7 @@ class PortfolioController extends Controller
 
     public function show(Project $project): View
     {
+        $project->loadMissing('service');
         $path = '/portfolio/' . $project->slug;
 
         $this->seo()

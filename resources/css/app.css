@@ -564,3 +564,47 @@ details[open] .faq-icon {
     border-color: #fff;
     background: rgba(255, 255, 255, 0.12);
 }
+
+/* ===================== تقييم بالنجوم (فورم «اكتب تقييمك» في /reviews) =====================
+   الـ radios مترتبة 5←1 في الـ DOM و row-reverse: النجمة 1 على اليمين (بداية القراية)،
+   والـ hover/الاختيار بيلوّن النجمة + اللي قبلها عن طريق «~». مفيش JS. */
+.star-input {
+    position: relative;
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 0.35rem;
+}
+.star-input input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+.star-input label {
+    cursor: pointer;
+    color: var(--color-line);
+    border-radius: 0.6rem;
+    transition: color 0.15s ease, transform 0.15s ease;
+    touch-action: manipulation;
+}
+.star-input label svg {
+    width: 2.75rem;
+    height: 2.75rem;
+    stroke: #c9d0db;
+    stroke-width: 1;
+}
+.star-input input:checked ~ label { color: var(--color-brand); }
+.star-input input:checked ~ label svg { stroke: var(--color-brand); }
+/* أثناء الـ hover: المعاينة بتغطّي على الاختيار الحالي */
+.star-input:hover input ~ label { color: var(--color-line); }
+.star-input:hover input ~ label svg { stroke: #c9d0db; }
+.star-input:hover label:hover,
+.star-input:hover label:hover ~ label { color: var(--color-brand); }
+.star-input:hover label:hover svg,
+.star-input:hover label:hover ~ label svg { stroke: var(--color-brand); }
+.star-input label:active { transform: scale(0.92); }
+.star-input input:focus-visible + label {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+}

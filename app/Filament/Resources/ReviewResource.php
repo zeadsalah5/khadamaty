@@ -43,6 +43,8 @@ class ReviewResource extends Resource
             Forms\Components\TextInput::make('name')->label('اسم العميل')->required(),
             Forms\Components\TextInput::make('area')->label('المنطقة'),
             Forms\Components\TextInput::make('service')->label('الخدمة'),
+            Forms\Components\TextInput::make('phone')->label('موبايل العميل (مابيظهرش على الموقع)')->maxLength(20)
+                ->helperText('بيكتبه العميل اختيارياً في فورم التقييم — عشان تتأكد إنه عميل فعلاً قبل الاعتماد.'),
             Forms\Components\Select::make('rating')->label('التقييم')
                 ->options([1 => '1', 2 => '2', 3 => '3', 4 => '4', 5 => '5'])->default(5)->required()->native(false),
             Forms\Components\Textarea::make('body')->label('نص التقييم')->required()->rows(3)->columnSpanFull(),
@@ -60,6 +62,8 @@ class ReviewResource extends Resource
                 Tables\Columns\TextColumn::make('rating')->label('التقييم')
                     ->formatStateUsing(fn ($state) => str_repeat('★', (int) $state))->color('warning'),
                 Tables\Columns\TextColumn::make('service')->label('الخدمة')->toggleable(),
+                Tables\Columns\TextColumn::make('phone')->label('الموبايل')->placeholder('—')->toggleable(),
+                Tables\Columns\TextColumn::make('ip')->label('IP')->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('body')->label('النص')->limit(50),
                 Tables\Columns\TextColumn::make('status')->label('الحالة')->badge()
                     ->formatStateUsing(fn ($state) => self::STATUSES[$state] ?? $state)

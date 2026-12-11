@@ -35,6 +35,15 @@ class SetCacheHeaders
         $isSafe = in_array($request->getMethod(), ['GET', 'HEAD'], true);
         $hasSetCookie = $response->headers->has('Set-Cookie');
 
+        // رد فيه رسالة flash لمرة واحدة (نجاح/أخطاء فورم): ممنوع يتكاش، وإلا الرسالة
+        // بترجع تظهر لو الزائر فتح الصفحة تاني خلال الـ max-age.
+        if ($isSafe && $request->hasSession()
+            && (! empty($request->session()->get('_flash.old', [])) || $request->session()->has('errors'))) {
+            $response->headers->set('Cache-Control', 'private, no-store, max-age=0');
+
+            return $response;
+        }
+
         if ($isSafe && $response->getStatusCode() === 200 && ! $hasSetCookie) {
             $response->headers->set(
                 'Cache-Control',

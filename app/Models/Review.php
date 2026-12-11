@@ -10,11 +10,12 @@ use Illuminate\Database\Eloquent\Model;
  * - الحالة pending لحد ما صاحب الموقع يراجعه ويعتمده (approved).
  * - المعتمد بس هو اللي بيظهر على /reviews وبيدخل الـ schema.
  * - مفيش تقييمات مفبركة في الـ seeder — الجدول بيبدأ فاضي.
+ * - الزوار بيكتبوا من فورم /reviews (pending دايماً). phone/ip للمراجعة بس ومابيظهروش.
  */
 class Review extends Model
 {
     protected $fillable = [
-        'name', 'area', 'service', 'rating', 'body', 'status',
+        'name', 'area', 'service', 'phone', 'rating', 'body', 'status', 'ip',
     ];
 
     protected $casts = [

@@ -27,7 +27,7 @@
     @if ($project->coverUrl())
         <section class="mx-auto max-w-5xl px-4 pb-6">
             <div class="overflow-hidden rounded-3xl border border-line bg-surface">
-                <img src="{{ $project->coverUrl() }}" alt="{{ $project->title }}"
+                <img src="{{ $project->coverUrl() }}" alt="{{ $project->coverAlt() }}"
                      width="1280" height="720" loading="eager" fetchpriority="high"
                      class="w-full h-auto aspect-[16/9] object-cover">
             </div>
@@ -45,15 +45,16 @@
     @endif
 
     {{-- معرض الصور --}}
-    @php $gallery = $project->galleryUrls(); @endphp
+    {{-- alt كل صورة من الداشبورد؛ الفاضي بيرجع لـ «العنوان — صورة N» --}}
+    @php $gallery = $project->galleryImages(); @endphp
     @if (! empty($gallery))
         <section class="mx-auto max-w-5xl px-4 py-6">
             <h2 class="text-2xl font-extrabold mb-5">صور من الشغل</h2>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($gallery as $i => $url)
-                    <a href="{{ $url }}" target="_blank" rel="noopener"
+                @foreach ($gallery as $img)
+                    <a href="{{ $img['url'] }}" target="_blank" rel="noopener"
                        class="block aspect-square overflow-hidden rounded-2xl border border-line bg-surface group">
-                        <img src="{{ $url }}" alt="{{ $project->title }} — صورة {{ $i + 1 }}"
+                        <img src="{{ $img['url'] }}" alt="{{ $img['alt'] }}"
                              width="500" height="500" loading="lazy"
                              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                     </a>
@@ -72,6 +73,11 @@
                 @if (\App\Support\Site::hasWhatsapp())
                     <a href="https://wa.me/{{ \App\Support\Site::whatsappNumber() }}" target="_blank" rel="noopener" class="inline-flex items-center px-6 py-3 rounded-full bg-accent hover:bg-accent-600 text-white font-bold transition-colors">واتساب</a>
                 @endif
+                {{-- الخدمة المربوطة من الداشبورد (لو منشورة). من غير خدمة البلوك بيفضل زي ما هو من غير لينك. --}}
+                @if ($service = $project->linkedService())
+                    <a href="{{ url('/services/' . $service->slug) }}" data-project-service
+                       class="inline-flex items-center px-6 py-3 rounded-full border border-white/40 hover:border-white text-white font-bold transition-colors">{{ $service->name_ar }}</a>
+                @endif
             </div>
         </div>
     </section>
@@ -86,7 +92,7 @@
                        class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white hover:border-brand hover:shadow-lg transition-all">
                         <div class="aspect-[16/11] overflow-hidden bg-surface">
                             @if ($rel->coverUrl())
-                                <img src="{{ $rel->coverUrl() }}" alt="{{ $rel->title }}" width="640" height="440" loading="lazy"
+                                <img src="{{ $rel->coverUrl() }}" alt="{{ $rel->coverAlt() }}" width="640" height="440" loading="lazy"
                                      class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                             @else
                                 <div class="w-full h-full bg-gradient-to-br from-navy to-[#16343a] flex items-center justify-center text-white/70" aria-hidden="true">

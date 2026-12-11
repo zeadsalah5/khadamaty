@@ -7,5 +7,7 @@ use Filament\Resources\Pages\CreateRecord;
 
 class CreatePostCategory extends CreateRecord
 {
+    use \App\Filament\Resources\Concerns\AcceptsSaveOnCreate;
+
     protected static string $resource = PostCategoryResource::class;
 }

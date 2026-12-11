@@ -179,8 +179,39 @@
             @break
 
         @case('reviews')
-            {{-- التقييمات الحقيقية المعتمدة بتظهر في صفحة /reviews — متحطّش تقييمات وهمية --}}
+            {{-- آخر 3 تقييمات معتمدة بس (من غير أي تقييم وهمي). الكاش بيتمسح مع أي اعتماد/تعديل في التقييمات. --}}
+            @php
+                $homeReviews = \App\Support\ContentCache::remember('home.reviews', fn () =>
+                    \App\Models\Review::query()->approved()->latest()->take(3)->get(['name', 'area', 'service', 'rating', 'body'])->all());
+            @endphp
             <section class="mx-auto max-w-6xl px-4 py-16 md:py-20">
+                @if (! empty($homeReviews))
+                    <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+                        <h2 class="text-3xl md:text-4xl font-extrabold">آراء العملاء</h2>
+                        <a href="{{ route('reviews') }}" class="inline-flex items-center gap-1.5 text-brand font-bold">
+                            كل الآراء واكتب تقييمك
+                            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                        </a>
+                    </div>
+                    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                        @foreach ($homeReviews as $review)
+                            <li class="rounded-2xl border border-line bg-white p-6">
+                                <div class="flex items-center gap-1 text-brand mb-3" role="img" aria-label="{{ $review->rating }} من 5">
+                                    @for ($i = 1; $i <= 5; $i++)
+                                        <svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="{{ $i <= $review->rating ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 17.8 6.8 19.2l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg>
+                                    @endfor
+                                </div>
+                                <p class="text-ink/90 leading-relaxed mb-4 break-words line-clamp-5">{{ $review->body }}</p>
+                                <div class="text-sm">
+                                    <span class="font-bold break-words">{{ $review->name }}</span>
+                                    @if ($review->area || $review->service)
+                                        <span class="text-muted">— {{ collect([$review->area, $review->service])->filter()->implode(' · ') }}</span>
+                                    @endif
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
                 <div class="rounded-2xl border border-dashed border-line bg-surface text-center py-14 px-4">
                     <h2 class="text-2xl md:text-3xl font-extrabold mb-2">آراء العملاء</h2>
                     <p class="text-muted mb-5">بنعرض آراء عملائنا الحقيقية بعد مراجعتها. شوف صفحة الآراء أو كن أول من يقيّمنا.</p>
@@ -190,6 +221,7 @@
                         <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
                     </a>
                 </div>
+                @endif
             </section>
             @break
 

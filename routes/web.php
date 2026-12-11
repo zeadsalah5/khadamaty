@@ -121,6 +121,11 @@ Route::post('/compare/add', [CompareController::class, 'add'])->middleware('thro
 Route::post('/compare/remove', [CompareController::class, 'remove'])->middleware('throttle:30,1')->name('compare.remove');
 Route::post('/compare/clear', [CompareController::class, 'clear'])->middleware('throttle:30,1')->name('compare.clear');
 
+// تقييم للشركة من فورم /reviews — بيتحفظ pending لحد الاعتماد من الداشبورد.
+Route::post('/reviews', [\App\Http\Controllers\ReviewController::class, 'store'])
+    ->middleware('throttle:5,10') // 5 محاولات كل 10 دقايق من نفس الـ IP (شاملة محاولات الأخطاء)
+    ->name('reviews.store');
+
 // تقييم منتج — للمسجّلين المؤهّلين بس.
 Route::post('/products/{product}/reviews', [ProductReviewController::class, 'store'])
     ->middleware('auth:customer', 'throttle:10,1')->name('product.review.store');

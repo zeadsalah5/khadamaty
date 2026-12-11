@@ -58,6 +58,8 @@ class AreaServicePageResource extends Resource
                             Forms\Components\Textarea::make('desc')->label('الوصف')->rows(2)->required(),
                         ])
                         ->reorderable()->collapsible()
+                        // من غير عنصر فاضي افتراضي: حقوله إجبارية فكان بيمنع حفظ صفحة بالمنطقة والخدمة والـ H1 بس.
+                        ->defaultItems(0)
                         ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
                         ->addActionLabel('إضافة خطوة')->columnSpanFull(),
                     Forms\Components\Repeater::make('faqs')->label('الأسئلة الشائعة')
@@ -66,6 +68,7 @@ class AreaServicePageResource extends Resource
                             Forms\Components\Textarea::make('a')->label('الإجابة')->rows(2)->required(),
                         ])
                         ->reorderable()->collapsible()
+                        ->defaultItems(0)
                         ->itemLabel(fn (array $state): ?string => $state['q'] ?? null)
                         ->addActionLabel('إضافة سؤال')->columnSpanFull(),
                 ]),

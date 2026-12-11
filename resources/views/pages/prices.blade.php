@@ -110,24 +110,32 @@
                 دي أسعار مبدئية للاسترشاد بس. السعر النهائي بيتحدد بعد المعاينة حسب حالة الجهاز وحجم الشغل.
             </p>
 
-            <div class="overflow-x-auto rounded-2xl border border-line">
-                <table class="w-full text-start border-collapse">
+            {{-- موبايل: كل خدمة بلوك مستقل (الخدمة ← السعر ← المدة). من sm وطالع: جدول عادي بالـ 3 أعمدة.
+                 الـ roles بتحافظ على معنى الجدول لقارئ الشاشة لما الخلايا بتبقى block. --}}
+            <div class="sm:overflow-x-auto sm:rounded-2xl sm:border sm:border-line">
+                <table class="w-full text-start border-collapse" role="table">
                     <caption class="sr-only">جدول الأسعار الإرشادية للخدمات</caption>
-                    <thead>
-                        <tr class="bg-surface text-sm text-ink">
-                            <th scope="col" class="text-start font-bold px-5 py-3.5">الخدمة</th>
-                            <th scope="col" class="text-start font-bold px-5 py-3.5">السعر</th>
-                            <th scope="col" class="text-start font-bold px-5 py-3.5 hidden sm:table-cell">المدة التقريبية</th>
+                    <thead class="hidden sm:table-header-group" role="rowgroup">
+                        <tr class="bg-surface text-sm text-ink" role="row">
+                            <th scope="col" role="columnheader" class="text-start font-bold px-5 py-3.5">الخدمة</th>
+                            <th scope="col" role="columnheader" class="text-start font-bold px-5 py-3.5">السعر</th>
+                            <th scope="col" role="columnheader" class="text-start font-bold px-5 py-3.5">المدة التقريبية</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-line">
+                    <tbody class="grid gap-3 sm:table-row-group sm:divide-y sm:divide-line" role="rowgroup">
                         @foreach ($priceRows as $row)
-                            <tr class="bg-white">
-                                <th scope="row" class="text-start font-semibold px-5 py-4">
+                            @php $duration = public_note($row->duration_note); @endphp
+                            <tr class="block rounded-2xl border border-line bg-white p-5 sm:table-row sm:rounded-none sm:border-0 sm:p-0" role="row">
+                                <th scope="row" role="rowheader" class="block text-start font-extrabold text-lg sm:table-cell sm:font-semibold sm:text-base sm:px-5 sm:py-4">
                                     <a href="{{ url('/services/' . $row->slug) }}" class="hover:text-brand transition-colors">{{ $row->name_ar }}</a>
                                 </th>
-                                <td class="px-5 py-4 font-bold text-brand">{{ public_note($row->price_note) }}</td>
-                                <td class="px-5 py-4 text-muted text-sm hidden sm:table-cell">{{ public_note($row->duration_note) ?? '—' }}</td>
+                                <td role="cell" class="block mt-2 font-bold text-brand leading-relaxed sm:table-cell sm:mt-0 sm:px-5 sm:py-4">
+                                    <span class="block text-xs font-semibold text-muted mb-1 sm:hidden">السعر</span>
+                                    {{ public_note($row->price_note) }}
+                                </td>
+                                <td role="cell" class="{{ $duration ? 'block' : 'hidden' }} mt-3 pt-3 border-t border-line text-muted text-sm sm:table-cell sm:mt-0 sm:border-t-0 sm:px-5 sm:py-4">
+                                    <span class="font-semibold text-ink sm:hidden">المدة التقريبية: </span>{{ $duration ?? '—' }}
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -39,7 +39,7 @@
                     <article class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white hover:border-brand hover:shadow-xl hover:shadow-brand/5 transition-all">
                         <a href="{{ route('portfolio.show', $project->slug) }}" class="block aspect-[16/11] overflow-hidden bg-surface relative">
                             @if ($project->coverUrl())
-                                <img src="{{ $project->coverUrl() }}" alt="{{ $project->title }}"
+                                <img src="{{ $project->coverUrl() }}" alt="{{ $project->coverAlt() }}"
                                      width="640" height="440" loading="lazy"
                                      class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                             @else

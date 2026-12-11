@@ -18,7 +18,8 @@
     $articleFaqs = \App\Support\ArticleLinks::faqs((string) $post->body);
     $bodyHtml = $content->html;
     if ($primaryLink) {
-        $box = '<aside class="not-prose my-8 rounded-2xl border-2 border-brand/20 bg-brand-50 p-5 md:p-6 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">'
+        // flex-wrap: الزرار (shrink-0) بينزل سطر لوحده لو العرض مايكفيش، بدل ما يطلع بره الكارت.
+        $box = '<aside class="not-prose my-8 rounded-2xl border-2 border-brand/20 bg-brand-50 p-5 md:p-6 flex flex-col flex-wrap sm:flex-row sm:items-center gap-4 justify-between">'
             .'<div><p class="font-extrabold text-lg text-ink">محتاج '.e($primaryLink['label']).'؟</p>'
             .'<p class="text-muted text-sm mt-1">فني في نفس اليوم، والدفع بعد ما تجرّب.</p></div>'
             .'<a style="color:#fff;text-decoration:none" href="'.e($primaryLink['url']).'" class="shrink-0 inline-flex items-center justify-center px-5 py-3 rounded-full bg-brand hover:bg-brand-600 text-white font-bold transition-colors">'
@@ -113,11 +114,16 @@
     @endif
 
     {{-- ============ الجسم: فهرس + متن ============ --}}
-    <div class="mx-auto max-w-6xl px-4 pb-4 lg:grid lg:grid-cols-[18rem_1fr] lg:gap-10">
+    {{-- الفهرس قبل المقال في الـ DOM => بياخد العمود الأول (18rem، يمين الصفحة في RTL) والمقال العمود الواسع.
+         من غير فهرس مفيش grid خالص، عشان المقال مايقعش في عمود الـ 18rem. --}}
+    <div @class([
+        'mx-auto max-w-6xl px-4 pb-4',
+        'lg:grid lg:grid-cols-[18rem_1fr] lg:gap-10' => ! empty($content->toc),
+    ])>
 
         {{-- فهرس المحتويات --}}
         @if (! empty($content->toc))
-            <aside class="lg:order-last mb-8 lg:mb-0">
+            <aside class="mb-8 lg:mb-0">
                 <nav aria-label="فهرس المحتويات"
                      class="lg:sticky lg:top-24 rounded-2xl border border-line bg-surface p-5">
                     <h2 class="text-sm font-extrabold text-ink mb-3 flex items-center gap-2">

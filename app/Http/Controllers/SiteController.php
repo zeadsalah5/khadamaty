@@ -144,6 +144,8 @@ class SiteController extends Controller
         return view('pages.ac-calculator', [
             'breadcrumbs' => $this->crumbs('حاسبة قدرة التكييف', '/ac-calculator'),
             'faqs' => $faqs,
+            // المقاسات والمعامل من الداشبورد/الكونفيج — نفس المصدر للحاسبة (JS) وجدول الدليل.
+            'calc' => \App\Support\AcCalculator::data(),
         ]);
     }
 
