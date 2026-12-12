@@ -86,7 +86,7 @@
                             <span class="shrink-0 w-6 h-6 rounded-full bg-brand-50 text-brand flex items-center justify-center mt-0.5" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
                             </span>
-                            <span class="leading-relaxed">{{ $fault }}</span>
+                            <span class="leading-relaxed">{{ inline_md($fault) }}</span>
                         </li>
                     @endforeach
                 </ul>
@@ -107,7 +107,7 @@
                         <span class="shrink-0 w-6 h-6 rounded-full bg-brand-50 text-brand flex items-center justify-center mt-0.5" aria-hidden="true">
                             <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
                         </span>
-                        <span class="leading-relaxed text-sm">{{ $symptom }}</span>
+                        <span class="leading-relaxed text-sm">{{ inline_md($symptom) }}</span>
                     </li>
                 @endforeach
             </ul>
@@ -172,7 +172,7 @@
                             {{ $faq['q'] ?? '' }}
                             <svg class="faq-icon w-5 h-5 text-brand transition-transform shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                         </summary>
-                        <p class="text-muted leading-relaxed mt-3">{{ $faq['a'] ?? '' }}</p>
+                        <p class="text-muted leading-relaxed mt-3">{{ inline_md($faq['a'] ?? '') }}</p>
                     </details>
                 @endforeach
             </div>

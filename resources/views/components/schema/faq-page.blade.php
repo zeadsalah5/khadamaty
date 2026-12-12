@@ -13,7 +13,7 @@
             'name'           => $q,
             'acceptedAnswer' => [
                 '@type' => 'Answer',
-                'text'  => $a,
+                'text'  => md_plain($a),
             ],
         ];
     }

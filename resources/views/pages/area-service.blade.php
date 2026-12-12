@@ -157,7 +157,7 @@
                             {{ $faq['q'] ?? '' }}
                             <svg class="faq-icon w-5 h-5 text-brand transition-transform shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                         </summary>
-                        <p class="text-muted leading-relaxed mt-3">{{ $faq['a'] ?? '' }}</p>
+                        <p class="text-muted leading-relaxed mt-3">{{ inline_md($faq['a'] ?? '') }}</p>
                     </details>
                 @endforeach
             </div>

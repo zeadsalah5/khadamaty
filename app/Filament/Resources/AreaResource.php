@@ -41,6 +41,10 @@ class AreaResource extends Resource
                     Forms\Components\TextInput::make('h1')->label('العنوان الكبير في الصفحة (H1)')
                         ->maxLength(120)->columnSpanFull()
                         ->helperText('اختياري. مثال: «فني تكييف التجمع الخامس». فاضي = «خدمات التكييف في [المنطقة]».'),
+                    Forms\Components\Toggle::make('is_featured')->label('منطقة مميزة (من أهم 8)')->inline(false)
+                        ->helperText('بتظهر في قوايم المناطق المختصرة: الرئيسية و«مين إحنا» والفوتر (8 بالكتير، وبعدها «كل المناطق»).'),
+                    Forms\Components\TextInput::make('featured_order')->label('ترتيبها في المميّزة')
+                        ->numeric()->minValue(1)->maxValue(99)->helperText('1 = الأولى.'),
                     Forms\Components\Textarea::make('excerpt')->label('الملخّص')->rows(2)->maxLength(300)->columnSpanFull(),
                     Forms\Components\MarkdownEditor::make('intro')->label('المقدمة (طبيعة المنطقة)')
                         ->columnSpanFull()->disableToolbarButtons(['attachFiles']),

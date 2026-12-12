@@ -144,6 +144,14 @@
 
         {{-- متن المقال --}}
         <article class="min-w-0 max-w-3xl">
+            {{-- مقالة مربوطة بماركة منشورة: لينك لصفحة الماركة --}}
+            @if ($postBrand = $post->publishedBrand())
+                <a href="{{ url('/brands/' . $postBrand->slug) }}" data-post-brand
+                   class="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 py-4 font-bold hover:border-brand hover:text-brand transition-colors">
+                    <span>كل خدمات {{ $postBrand->name_ar }}</span>
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0 text-brand" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </a>
+            @endif
             <div class="article-body">
                 {!! $bodyHtml !!}
             </div>

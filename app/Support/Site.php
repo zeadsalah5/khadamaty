@@ -9,6 +9,12 @@ namespace App\Support;
 class Site
 {
     /** رقم الاتصال الدولي لو حقيقي، وإلا null. */
+    /** صفحة /warranty جاهزة للفهرسة؟ (نطاق الضمان + الاستثناءات متملّيين من الإعدادات) */
+    public static function hasWarrantyPage(): bool
+    {
+        return filled(site('warranty_scope')) && filled(site('warranty_exclusions'));
+    }
+
     public static function phoneTel(): ?string
     {
         $value = (string) site('phone_tel');

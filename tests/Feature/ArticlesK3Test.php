@@ -72,7 +72,7 @@ class ArticlesK3Test extends TestCase
         $res->assertSee('مسودة', false);
         $res->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         $res->assertSee('أفضل أنواع التكييفات', false);
-        $res->assertSee('Article', false); // Article schema من قالب المقال
+        $res->assertSee('BlogPosting', false); // BlogPosting schema من قالب المقال
     }
 
     public function test_existing_not_cooling_article_not_duplicated(): void

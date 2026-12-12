@@ -14,7 +14,7 @@ class Post extends Model
     use HasReviewWorkflow, Publishable;
 
     protected $fillable = [
-        'slug', 'title_ar', 'excerpt', 'body', 'cover', 'category_id',
+        'slug', 'title_ar', 'excerpt', 'body', 'cover', 'category_id', 'brand_id',
         'suitable_services', 'seo_title', 'seo_description',
         'is_published', 'published_at',
         'content_status', 'reviewed_by', 'reviewed_at',
@@ -106,6 +106,20 @@ class Post extends Model
         return $this->belongsTo(PostCategory::class, 'category_id');
     }
 
+    /** الماركة اللي المقالة عنها (اختياري). */
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
+    /** الماركة لو منشورة بس (عشان المسار والبوكس مايودّوش على 404). */
+    public function publishedBrand(): ?Brand
+    {
+        $brand = $this->brand;
+
+        return $brand && $brand->is_published ? $brand : null;
+    }
+
     /**
      * محتوى المقال كامل كفاية إنه يتنشر؟
      * لازم: عنوان + ملخّص + متن + تصنيف. الناقص بيفضل مسوّدة => 404 + noindex + بره السايت ماب.
@@ -125,22 +139,31 @@ class Post extends Model
     }
 
     /**
-     * مقالات ذات صلة: نفس التصنيف أولاً (الأحدث)، وتكمّل من أي تصنيف لو ناقصة.
+     * مقالات ذات صلة: نفس الماركة الأول (لو المقالة مربوطة بماركة)، وبعدها نفس التصنيف، وتكمّل من الأحدث.
      */
     public function relatedPosts(int $limit = 3): Collection
     {
         $base = static::query()->published()->where('id', '!=', $this->id);
 
-        $sameCat = (clone $base)->where('category_id', $this->category_id)
-            ->orderByDesc('published_at')->limit($limit)->get();
-
-        if ($sameCat->count() >= $limit) {
-            return $sameCat;
+        $picked = new Collection();
+        if ($this->brand_id) {
+            $picked = (clone $base)->where('brand_id', $this->brand_id)
+                ->orderByDesc('published_at')->limit($limit)->get();
         }
 
-        $fill = (clone $base)->whereNotIn('id', $sameCat->pluck('id'))
-            ->orderByDesc('published_at')->limit($limit - $sameCat->count())->get();
+        if ($picked->count() < $limit) {
+            $picked = $picked->concat((clone $base)->where('category_id', $this->category_id)
+                ->whereNotIn('id', $picked->pluck('id'))
+                ->orderByDesc('published_at')->limit($limit - $picked->count())->get());
+        }
 
-        return $sameCat->concat($fill);
+        if ($picked->count() >= $limit) {
+            return $picked;
+        }
+
+        $fill = (clone $base)->whereNotIn('id', $picked->pluck('id'))
+            ->orderByDesc('published_at')->limit($limit - $picked->count())->get();
+
+        return $picked->concat($fill);
     }
 }

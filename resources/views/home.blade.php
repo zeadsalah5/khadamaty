@@ -233,16 +233,12 @@
                         <p class="text-muted text-lg">بنخدم {{ site('areas_label') }} والمناطق المحيطة. مش لاقي منطقتك؟ كلّمنا.</p>
                     </div>
 
-                    {{-- المناطق اللي ليها صفحة منشورة بتتحوّل لرابط؛ الباقي شارة اسم. --}}
+                    {{-- أهم 8 مناطق (مميّزة من الداشبورد)؛ الباقي في «كل مناطق الخدمة» تحت. --}}
                     <ul class="flex flex-wrap gap-2.5">
-                        @foreach ($areas as $area)
+                        @foreach (\App\Models\Area::featuredList() as $area)
                             <li>
-                                @if ($areaLinks->has($area))
-                                    <a href="{{ '/areas/' . $areaLinks->get($area) }}"
-                                       class="inline-block bg-white border border-line rounded-full px-4 py-2 text-sm font-medium hover:border-brand hover:text-brand transition-colors">{{ $area }}</a>
-                                @else
-                                    <span class="inline-block bg-white border border-line rounded-full px-4 py-2 text-sm font-medium">{{ $area }}</span>
-                                @endif
+                                <a href="{{ '/areas/' . $area['slug'] }}"
+                                   class="inline-block bg-white border border-line rounded-full px-4 py-2 text-sm font-medium hover:border-brand hover:text-brand transition-colors">{{ $area['name'] }}</a>
                             </li>
                         @endforeach
                     </ul>
@@ -290,7 +286,7 @@
                                 {{ $faq['q'] }}
                                 <svg class="faq-icon w-5 h-5 text-brand transition-transform shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                             </summary>
-                            <p class="text-muted leading-relaxed mt-3">{{ $faq['a'] }}</p>
+                            <p class="text-muted leading-relaxed mt-3">{{ inline_md($faq['a']) }}</p>
                         </details>
                     @endforeach
                 </div>

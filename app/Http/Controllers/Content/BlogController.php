@@ -96,7 +96,7 @@ class BlogController extends PageController
     /** صفحة المقال — متن، فهرس محتويات، ذات صلة، روابط خدمات، CTA حجز، schema. */
     public function show(Post $post): View
     {
-        $post->loadMissing('category');
+        $post->loadMissing('category', 'brand');
         $path = $this->basePath.'/'.$post->getRouteKey();
 
         $this->seo()
@@ -109,11 +109,19 @@ class BlogController extends PageController
 
         $draft = $this->previewDraft($post);
 
-        $crumbs = [
-            ['label' => 'الرئيسية', 'url' => '/'],
-            ['label' => $this->indexTitle, 'url' => $this->basePath],
-        ];
-        if ($post->category) {
+        // مقالة ماركة: الرئيسية › الماركات › {الماركة} › المقالة. غير كده: المدونة › التصنيف.
+        $brand = $post->publishedBrand();
+        $crumbs = $brand
+            ? [
+                ['label' => 'الرئيسية', 'url' => '/'],
+                ['label' => 'الماركات', 'url' => '/brands'],
+                ['label' => $brand->name_ar, 'url' => '/brands/'.$brand->slug],
+            ]
+            : [
+                ['label' => 'الرئيسية', 'url' => '/'],
+                ['label' => $this->indexTitle, 'url' => $this->basePath],
+            ];
+        if (! $brand && $post->category) {
             $crumbs[] = [
                 'label' => $post->category->name_ar,
                 'url' => $this->basePath.'/category/'.$post->category->slug,

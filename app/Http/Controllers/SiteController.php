@@ -159,7 +159,8 @@ class SiteController extends Controller
             ->title('الضمان على الخدمة')
             ->description('تفاصيل الضمان على خدمات صيانة وتركيب التكييفات والأجهزة.')
             ->canonical('/warranty')
-            ->noindex(); // مسودة — noindex لحد ما صاحب الموقع يراجعها
+            // بتتفهرس بس لما «نطاق الضمان» و«استثناءات الضمان» يكونوا متملّيين من الإعدادات؛ غير كده مسودة noindex.
+            ->robots(\App\Support\Site::hasWarrantyPage() ? 'index,follow' : 'noindex,follow');
 
         return view('pages.warranty', [
             'breadcrumbs' => $this->crumbs('الضمان', '/warranty'),

@@ -47,6 +47,11 @@ class PostResource extends Resource
                         ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
                         ->maxLength(255),
 
+                    Forms\Components\Select::make('brand_id')
+                        ->label('الماركة (اختياري)')
+                        ->relationship('brand', 'name_ar')
+                        ->searchable()->preload()->nullable()
+                        ->helperText('لو المقالة عن ماركة: المسار بيبقى «الماركات › الماركة»، وبيظهر بوكس «كل خدمات الماركة»، والمقالات ذات الصلة من نفس الماركة.'),
                     Forms\Components\Select::make('category_id')
                         ->label('التصنيف')
                         ->relationship('category', 'name_ar')

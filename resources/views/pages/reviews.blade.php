@@ -9,11 +9,8 @@
     متغيرات: $reviews, $breadcrumbs
 --}}
 
-@if ($reviews->isNotEmpty())
-    @push('schema')
-        <x-schema.review-list :reviews="$reviews" :url="app('App\\Support\\Seo')->getCanonical()" />
-    @endpush
-@endif
+{{-- مفيش schema تقييمات (AggregateRating/Review) للشركة على موقعها: تقييمات «ذاتية» جوجل مابيعرضهاش
+     وممكن يعتبرها structured data مخالفة. التقييمات بتتعرض للزائر بس. --}}
 
 @section('content')
     <x-page-hero

@@ -135,6 +135,11 @@ class SitemapController extends Controller
             ];
         }
 
+        // /warranty — بتدخل بس لما محتوى الضمان يكون متكتب (نفس شرط الـ index في الصفحة).
+        if (\App\Support\Site::hasWarrantyPage()) {
+            $urls[] = ['loc' => $base . '/warranty', 'lastmod' => $this->pagesLastmod()];
+        }
+
         // /used — صفحة محتوى ثابتة قابلة للفهرسة (بتدخل لو فيه منتجات أصلاً في المتجر).
         if (Product::query()->published()->count() > 0) {
             $urls[] = [

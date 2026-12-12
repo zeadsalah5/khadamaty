@@ -14,6 +14,7 @@ class ContentCache
     public const KEYS = [
         'home.published_service_slugs',
         'home.area_links',
+        'areas.featured',
         'home.reviews',
         'footer.areas',
         'schema.area_names',

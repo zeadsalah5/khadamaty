@@ -97,3 +97,56 @@ if (! function_exists('call_label')) {
         return call_tel() ? 'اتصل الآن' : 'احجز فني دلوقتي';
     }
 }
+
+if (! function_exists('inline_md')) {
+    /**
+     * نص قصير من الداشبورد (إجابة سؤال، عطل، نصيحة، عَرَض) بـ Markdown آمن سطر واحد:
+     * **عريض** و[لينك](/blog/...) بيتعرضوا صح بدل ما يظهروا أقواس.
+     * - HTML خام بيتشال، ولينكات javascript:/data: ممنوعة.
+     * - اللينكات الداخلية بس (/... أو دومين الموقع)؛ أي لينك خارجي بيتحوّل لنص عادي.
+     * - سطر جديد واحد => <br>.
+     */
+    function inline_md(?string $text): \Illuminate\Support\HtmlString
+    {
+        $text = trim((string) $text);
+        if ($text === '') {
+            return new \Illuminate\Support\HtmlString('');
+        }
+
+        $html = \Illuminate\Support\Str::inlineMarkdown($text, [
+            'html_input'         => 'strip',
+            'allow_unsafe_links' => false,
+        ]);
+
+        $hosts = array_filter([
+            parse_url((string) config('app.url'), PHP_URL_HOST),
+            'khadamaty-ac.com',
+            'www.khadamaty-ac.com',
+        ]);
+
+        $html = preg_replace_callback('#<a href="([^"]*)"[^>]*>(.*?)</a>#su', function ($m) use ($hosts) {
+            $href = html_entity_decode($m[1]);
+            $host = parse_url($href, PHP_URL_HOST);
+            $internal = str_starts_with($href, '/') && ! str_starts_with($href, '//')
+                || ($host && in_array(strtolower($host), $hosts, true));
+
+            return $internal
+                ? '<a href="' . e($href) . '" class="text-brand font-semibold underline underline-offset-4 hover:text-brand-600">' . $m[2] . '</a>'
+                : $m[2];
+        }, $html);
+
+        return new \Illuminate\Support\HtmlString(nl2br(trim($html), false));
+    }
+}
+
+if (! function_exists('md_plain')) {
+    /** نفس النص من غير Markdown (للـ schema والملخصات اللي جوه لينك): [نص](رابط) => نص، **x** => x. */
+    function md_plain(?string $text): string
+    {
+        $text = (string) $text;
+        $text = preg_replace('/!?\[([^\]]*)\]\([^)]*\)/u', '$1', $text);
+        $text = preg_replace('/(\*\*|__)(.+?)\1/u', '$2', $text);
+
+        return trim($text);
+    }
+}

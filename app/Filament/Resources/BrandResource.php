@@ -35,6 +35,8 @@ class BrandResource extends Resource
                 ->description('الماركة ماتتنشرش غير لما النبذة والأعطال والنصايح والأنواع والخدمات والأسئلة يكونوا متملّيين.')
                 ->schema([
                     Forms\Components\TextInput::make('name_ar')->label('اسم الماركة')->required()->maxLength(255),
+                    Forms\Components\TextInput::make('h1')->label('عنوان الصفحة (H1)')->maxLength(90)
+                        ->helperText('فاضي = «خدمات تكييفات {الماركة}» (أو «صيانة تكييفات {الماركة}» لو مفيش صفحة صيانة للماركة).'),
                     Forms\Components\TextInput::make('slug')->label('الـ Slug (بالإنجليزي)')
                         ->required()->unique(ignoreRecord: true)
                         ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->maxLength(255)
@@ -52,8 +54,10 @@ class BrandResource extends Resource
 
             Forms\Components\Section::make('المحتوى المنظّم')
                 ->schema([
-                    Forms\Components\TagsInput::make('common_faults')->label('الأعطال الشائعة')->columnSpanFull(),
-                    Forms\Components\TagsInput::make('maintenance_tips')->label('نصايح الصيانة')->columnSpanFull(),
+                    Forms\Components\TagsInput::make('common_faults')->label('الأعطال الشائعة')->columnSpanFull()
+                        ->helperText('لينك داخلي جوه العطل: اكتبه [نص العطل](/blog/slug). أي لينك برّه الموقع بيظهر نص عادي.'),
+                    Forms\Components\TagsInput::make('maintenance_tips')->label('نصايح الصيانة')->columnSpanFull()
+                        ->helperText('لينك داخلي: [النص](/blog/slug).'),
                     Forms\Components\TagsInput::make('device_types')->label('أنواع الأجهزة')->columnSpanFull(),
                     Forms\Components\Select::make('suitable_services')->label('الخدمات المناسبة')->multiple()
                         ->options(fn () => Service::query()->orderBy('name_ar')->pluck('name_ar', 'slug'))

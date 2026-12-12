@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 {{--
-    صفحة الضمان (/warranty) — مسودة noindex دايماً.
+    صفحة الضمان (/warranty) — بتتفهرس لما النطاق والاستثناءات يتملّوا من الإعدادات (غير كده noindex).
     المحتوى من إعدادات الموقع (warranty_months / warranty_scope / warranty_exclusions).
     بدون schema للضمان. لو الحقول فاضية بتظهر ملاحظة إنها لسه مش متكتبة.
 --}}

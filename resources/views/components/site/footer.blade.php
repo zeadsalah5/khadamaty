@@ -81,11 +81,12 @@
 
         <div>
             <h3 class="font-bold mb-4">مناطق الخدمة</h3>
-            @php $footerAreas = \App\Models\Area::query()->published()->orderBy('name_ar')->take(6)->get(); @endphp
+            {{-- أهم 8 مناطق (مميّزة من الداشبورد) + «كل المناطق» --}}
+            @php $footerAreas = \App\Models\Area::featuredList(); @endphp
             <ul class="space-y-2.5 text-sm text-white/70">
-                @if ($footerAreas->isNotEmpty())
+                @if (! empty($footerAreas))
                     @foreach ($footerAreas as $area)
-                        <li><a href="{{ '/areas/' . $area->slug }}" class="hover:text-white">{{ $area->name_ar }}</a></li>
+                        <li><a href="{{ '/areas/' . $area['slug'] }}" class="hover:text-white">{{ $area['name'] }}</a></li>
                     @endforeach
                     <li><a href="{{ route('areas.index') }}" class="text-white/90 hover:text-white font-semibold">كل المناطق</a></li>
                 @else

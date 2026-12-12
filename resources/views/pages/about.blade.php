@@ -96,11 +96,14 @@
             <div>
                 <h2 class="text-2xl md:text-3xl font-extrabold mb-4">بنغطي فين</h2>
                 <p class="text-muted mb-4 leading-relaxed">بنخدم {{ site('areas_label') }} والمناطق المحيطة. مش لاقي منطقتك؟ كلّمنا ونشوف.</p>
+                {{-- أهم 8 مناطق (مميّزة من الداشبورد) كلينكات + «كل المناطق» --}}
                 <ul class="flex flex-wrap gap-2.5">
-                    @foreach (site('areas') as $area)
-                        <li class="bg-white border border-line rounded-full px-4 py-2 text-sm font-medium">{{ $area }}</li>
+                    @foreach (\App\Models\Area::featuredList() as $area)
+                        <li><a href="{{ '/areas/' . $area['slug'] }}"
+                               class="inline-block bg-white border border-line rounded-full px-4 py-2 text-sm font-medium hover:border-brand hover:text-brand transition-colors">{{ $area['name'] }}</a></li>
                     @endforeach
                 </ul>
+                <a href="{{ route('areas.index') }}" class="inline-flex items-center gap-1.5 mt-4 text-brand font-bold">كل المناطق</a>
             </div>
         </div>
     </section>

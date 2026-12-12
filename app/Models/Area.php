@@ -11,7 +11,7 @@ class Area extends Model
     use HasReviewWorkflow, Publishable;
 
     protected $fillable = [
-        'slug', 'name_ar', 'h1', 'excerpt', 'intro',
+        'slug', 'name_ar', 'h1', 'is_featured', 'featured_order', 'excerpt', 'intro',
         'common_problems', 'neighborhoods', 'top_services', 'eta_note', 'faqs',
         'delivers', 'delivery_fee', 'delivery_note',
         'seo_title', 'seo_description',
@@ -22,6 +22,7 @@ class Area extends Model
 
     protected $casts = [
         'is_published'      => 'boolean',
+        'is_featured'       => 'boolean',
         'published_at'      => 'datetime',
         'reviewed_at'       => 'datetime',
         'similarity_ack_at' => 'datetime',
@@ -78,5 +79,24 @@ class Area extends Model
         return array_values(array_filter(
             array_map(fn ($field, $label) => filled($this->{$field}) ? null : $label, array_keys($required), $required)
         ));
+    }
+
+    /**
+     * «أهم المناطق» للقوايم المختصرة (الرئيسية، مين إحنا، الفوتر): المنشورة المميّزة بترتيبها (8 بالكتير).
+     * لو مفيش ولا منطقة متعلّمة مميّزة بترجع أول 8 منشورة بالاسم. بتتكاش وبتتمسح مع أي حفظ.
+     *
+     * @return array<int, array{name: string, slug: string}>
+     */
+    public static function featuredList(int $limit = 8): array
+    {
+        return \App\Support\ContentCache::remember("areas.featured", function () use ($limit) {
+            $q = static::query()->published();
+            $featured = (clone $q)->where("is_featured", true)
+                ->orderByRaw("featured_order is null")->orderBy("featured_order")->orderBy("name_ar")
+                ->take($limit)->get(["name_ar", "slug"]);
+            $rows = $featured->isNotEmpty() ? $featured : (clone $q)->orderBy("name_ar")->take($limit)->get(["name_ar", "slug"]);
+
+            return $rows->map(fn ($a) => ["name" => $a->name_ar, "slug" => $a->slug])->all();
+        });
     }
 }

@@ -44,7 +44,8 @@
                         ->whereHas('service', fn ($q) => $q->where('slug', 'ac-maintenance'))
                         ->first();
                 @endphp
-                <h1 class="text-3xl md:text-4xl font-extrabold mb-3">{{ $brandMaint ? 'خدمات تكييفات ' . $title : 'صيانة تكييفات ' . $title }}</h1>
+                {{-- H1 من الداشبورد (حقل «عنوان الصفحة»)، وإلا الشكل القديم --}}
+                <h1 class="text-3xl md:text-4xl font-extrabold mb-3">{{ filled($brand->h1) ? $brand->h1 : ($brandMaint ? 'خدمات تكييفات ' . $title : 'صيانة تكييفات ' . $title) }}</h1>
                 @if ($subtitle)
                     <p class="text-muted text-lg leading-relaxed max-w-2xl">{{ $subtitle }}</p>
                 @endif
@@ -114,7 +115,7 @@
                             <span class="shrink-0 w-6 h-6 rounded-full bg-brand-50 text-brand flex items-center justify-center mt-0.5" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
                             </span>
-                            <span class="leading-relaxed">{{ $fault }}</span>
+                            <span class="leading-relaxed">{{ inline_md($fault) }}</span>
                         </li>
                     @endforeach
                 </ul>
@@ -130,7 +131,7 @@
                 @foreach ($brand->maintenance_tips as $tip)
                     <li class="flex items-start gap-3 rounded-xl border border-line bg-white px-5 py-4">
                         <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0 text-accent mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                        <span class="leading-relaxed">{{ $tip }}</span>
+                        <span class="leading-relaxed">{{ inline_md($tip) }}</span>
                     </li>
                 @endforeach
             </ul>
@@ -197,9 +198,15 @@
                                 <x-service-icon :name="$serviceIcons[$svc->slug] ?? 'maintenance'" />
                             </div>
                             <h3 class="text-lg font-bold mb-2">{{ $hasBrandPage ? $svc->name_ar . ' ' . $brand->name_ar : $svc->name_ar }}</h3>
-                            @if ($svc->excerpt)
-                                <p class="text-muted text-sm leading-relaxed flex-1">{{ $svc->excerpt }}</p>
-                            @endif
+                            @php
+                                // وصف خاص بالماركة (مش نبذة الخدمة العامة اللي بتقول «لكل الماركات»):
+                                // وصف SEO لصفحة (الماركة × الخدمة) لو موجودة، وإلا «{الخدمة} لتكييفات {الماركة}».
+                                $bsp = ($brandServicePages ?? collect())->get($svc->slug);
+                                $cardText = $bsp && filled($bsp->seo_description)
+                                    ? $bsp->seo_description
+                                    : $svc->name_ar . ' لتكييفات ' . $brand->name_ar . '.';
+                            @endphp
+                            <p class="text-muted text-sm leading-relaxed flex-1">{{ $cardText }}</p>
                             <span class="inline-flex items-center gap-1.5 text-brand font-bold text-sm mt-4 group-hover:gap-2.5 transition-all">
                                 التفاصيل
                                 <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
@@ -295,7 +302,7 @@
                                 {{ $faq['q'] ?? '' }}
                                 <svg class="faq-icon w-5 h-5 text-brand transition-transform shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                             </summary>
-                            <p class="text-muted leading-relaxed mt-3">{{ $faq['a'] ?? '' }}</p>
+                            <p class="text-muted leading-relaxed mt-3">{{ inline_md($faq['a'] ?? '') }}</p>
                         </details>
                     @endforeach
                 </div>

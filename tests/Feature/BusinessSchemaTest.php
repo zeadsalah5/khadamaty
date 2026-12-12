@@ -94,13 +94,13 @@ class BusinessSchemaTest extends TestCase
     {
         $post = Post::query()->where('is_published', true)->firstOrFail();
 
-        $before = collect($this->schemaBlocks('/blog/' . $post->slug))->firstWhere('@type', 'Article');
+        $before = collect($this->schemaBlocks('/blog/' . $post->slug))->firstWhere('@type', 'BlogPosting');
         $this->assertSame('Organization', $before['author']['@type']);
 
         $this->setSetting('author_name', 'محمود السيد');
         $this->setSetting('author_role', 'مشرف صيانة تكييفات');
 
-        $after = collect($this->schemaBlocks('/blog/' . $post->slug))->firstWhere('@type', 'Article');
+        $after = collect($this->schemaBlocks('/blog/' . $post->slug))->firstWhere('@type', 'BlogPosting');
 
         $this->assertSame('Person', $after['author']['@type']);
         $this->assertSame('محمود السيد', $after['author']['name']);

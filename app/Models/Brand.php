@@ -18,7 +18,7 @@ class Brand extends Model
     }
 
     protected $fillable = [
-        'slug', 'name_ar', 'excerpt', 'intro',
+        'slug', 'name_ar', 'h1', 'excerpt', 'intro',
         'common_faults', 'maintenance_tips', 'device_types', 'suitable_services', 'faqs',
         'warranty_agent_note', 'error_codes',
         'logo', 'seo_title', 'seo_description',

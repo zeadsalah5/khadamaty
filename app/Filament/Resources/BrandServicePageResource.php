@@ -52,7 +52,8 @@ class BrandServicePageResource extends Resource
 
             Forms\Components\Section::make('المحتوى المنظّم')
                 ->schema([
-                    Forms\Components\TagsInput::make('common_faults')->label('الأعطال الشائعة')->columnSpanFull(),
+                    Forms\Components\TagsInput::make('common_faults')->label('الأعطال الشائعة')->columnSpanFull()
+                        ->helperText('لينك داخلي جوه العطل: اكتبه [نص العطل](/blog/slug). أي لينك برّه الموقع بيظهر نص عادي.'),
                     Forms\Components\TagsInput::make('symptoms')->label('الأعراض')->columnSpanFull(),
                     Forms\Components\Repeater::make('steps')->label('إزاي بنشتغل (الخطوات)')
                         ->schema([

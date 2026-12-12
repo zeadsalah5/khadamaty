@@ -68,12 +68,13 @@ class BrandController extends PageController
         $areas = Area::query()->published()->orderBy('name_ar')->get();
 
         // slugs الخدمات اللي ليها صفحة (ماركة × خدمة) منشورة — عشان الكارت يوصّل للصفحة المخصّصة.
-        $brandServiceSlugs = BrandServicePage::query()->published()
+        $brandServicePages = BrandServicePage::query()->published()
             ->where('brand_id', $brand->id)
             ->with('service:id,slug')
             ->get()
-            ->map(fn (BrandServicePage $p) => $p->service?->slug)
-            ->filter()->values()->all();
+            ->filter(fn (BrandServicePage $p) => $p->service?->slug)
+            ->keyBy(fn (BrandServicePage $p) => $p->service->slug);
+        $brandServiceSlugs = $brandServicePages->keys()->all();
 
         // منتجات المتجر التابعة للماركة (المنشورة) — قسم «منتجات {الماركة}».
         $products = $brand->products()->published()
@@ -89,6 +90,7 @@ class BrandController extends PageController
             'services'     => $services,
             'serviceIcons' => $this->serviceIcons(),
             'brandServiceSlugs' => $brandServiceSlugs,
+            'brandServicePages' => $brandServicePages,
             'areas'        => $areas,
             'products'     => $products,
             'breadcrumbs'  => [
