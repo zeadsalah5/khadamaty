@@ -219,6 +219,7 @@ class SitemapController extends Controller
                 ->map(fn (Product $p) => [
                     'loc'     => $base . $p->path(),
                     'lastmod' => $this->iso($p->updated_at),
+                    'images'  => array_map(fn ($u) => $this->absImage($u), $p->imageUrls()),
                 ])->values()->all();
 
             return $this->urlsetXml($urls);
@@ -231,6 +232,7 @@ class SitemapController extends Controller
                 'loc'     => $base . $path . '/' . $m->getRouteKey(),
                 // المقالات: lastmod من آخر تعديل حقيقي في المحتوى، مش من أي حفظ.
                 'lastmod' => $this->iso($m instanceof Post ? $m->contentUpdatedAt() : $m->updated_at),
+                'images'  => $this->imagesFor($m),
             ])->all();
 
         // المدونة: ضمّ صفحات التصنيفات اللي فيها مقالات منشورة (indexable).
@@ -323,6 +325,7 @@ class SitemapController extends Controller
             ->map(fn (AreaServicePage $p) => [
                 'loc'     => $base . '/areas/' . $p->area->slug . '/' . $p->service->slug,
                 'lastmod' => $this->iso($p->updated_at),
+                'images'  => filled($p->image) ? [$base . '/images/area-services/' . $p->image] : [],
             ])->values()->all();
 
         return $this->urlsetXml($urls);
@@ -342,18 +345,49 @@ class SitemapController extends Controller
     protected function urlsetXml(array $urls): string
     {
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
         foreach ($urls as $u) {
             $xml .= '  <url>' . "\n";
             $xml .= '    <loc>' . e($u['loc']) . '</loc>' . "\n";
             if (! empty($u['lastmod'])) {
                 $xml .= '    <lastmod>' . $u['lastmod'] . '</lastmod>' . "\n";
             }
+            // Image sitemap: الصور الحقيقية المترفوعة للصفحة بس (من غير caption/title — جوجل لغاهم 2022).
+            foreach (array_unique(array_filter($u['images'] ?? [])) as $img) {
+                $xml .= '    <image:image><image:loc>' . e($img) . '</image:loc></image:image>' . "\n";
+            }
             $xml .= '  </url>' . "\n";
         }
         $xml .= '</urlset>' . "\n";
 
         return $xml;
+    }
+
+    /**
+     * صور العنصر للـ Image sitemap (المترفوعة بس — مفيش صورة افتراضية):
+     * الخدمة: صورتها، المقالة: الغلاف، المشروع: الغلاف + المعرض.
+     */
+    protected function imagesFor($m): array
+    {
+        return match (true) {
+            $m instanceof Service => filled($m->image) ? [$this->absImage($m->imageUrl())] : [],
+            $m instanceof Post    => filled($m->cover) ? [$this->base() . '/images/blog/' . $m->cover] : [],
+            $m instanceof Project => array_merge(
+                [$this->absImage($m->coverUrl())],
+                array_map(fn ($u) => $this->absImage($u), $m->galleryUrls()),
+            ),
+            default => [],
+        };
+    }
+
+    /** أي رابط صورة (نسبي أو بدومين تاني) => مطلق على الدومين الكانوني. */
+    protected function absImage(?string $url): ?string
+    {
+        if (! $url) {
+            return null;
+        }
+
+        return $this->base() . '/' . ltrim(parse_url($url, PHP_URL_PATH) ?: $url, '/');
     }
 
     protected function iso($value): ?string
