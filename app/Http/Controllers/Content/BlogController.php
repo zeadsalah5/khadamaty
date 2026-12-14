@@ -72,9 +72,14 @@ class BlogController extends PageController
         $title = $category->name_ar;
         $subtitle = $category->excerpt ?: ('مقالات عن '.$category->name_ar.' للتكييفات.');
 
+        // وصف جوجل: لو وصف التصنيف قصير بنكمّله بسطر ثابت (الـ subtitle الظاهر في الصفحة مابيتغيّرش).
+        $metaDescription = mb_strlen($subtitle) < 110
+            ? rtrim($subtitle, ' .').'. مقالات بالعامية من فنيين خدماتي للتكييفات، بخطوات واضحة ومن غير تعقيد.'
+            : $subtitle;
+
         $this->seo()
             ->title('مقالات '.$title)
-            ->description($subtitle)
+            ->description($metaDescription)
             ->canonical($this->paginatedCanonical($path, $posts))
             ->robots($posts->total() >= 3 ? 'index,follow' : 'noindex,follow');
 

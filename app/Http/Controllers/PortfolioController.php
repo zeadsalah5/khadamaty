@@ -40,7 +40,7 @@ class PortfolioController extends Controller
 
         $this->seo()
             ->title('معرض أعمالنا — نماذج حقيقية من شغل خدماتي')
-            ->description('شوف نماذج حقيقية من أعمال خدماتي في تركيب وصيانة وإصلاح التكييفات — خبرة أكتر من ' . (int) site('experience_years', 15) . ' سنة في ' . site('areas_label') . '.')
+            ->description('شوف نماذج حقيقية من أعمال خدماتي في تركيب وصيانة التكييفات وتأسيس المواسير والدكتات: صور من مواقع شغل فعلية، وخبرة أكتر من ' . (int) site('experience_years', 15) . ' سنة في ' . site('areas_label') . '.')
             ->canonical('/portfolio')
             ->robots(empty($items) ? 'noindex,follow' : 'index,follow');
 
@@ -51,6 +51,31 @@ class PortfolioController extends Controller
         ]);
     }
 
+    /**
+     * وصف المشروع في جوجل: الوصف المكتوب، ولو أقصر من 110 حرف بنكمّله بسطر ثابت عن المعرض
+     * (أطول صيغة تفضل في حدود 160 حرف).
+     */
+    protected function projectDescription(Project $project): string
+    {
+        $base = trim((string) $project->summary) ?: ('نموذج من أعمال خدماتي: ' . $project->title);
+        if (mb_strlen($base) >= 110) {
+            return $base;
+        }
+
+        $base = rtrim($base, " .،");
+        foreach ([
+            '. من أعمال خدماتي للتكييفات: صور حقيقية من موقع الشغل، واحجز معاينة والدفع بعد الشغل.',
+            '. من أعمال خدماتي للتكييفات — صور حقيقية من موقع الشغل.',
+            ' — من أعمال خدماتي للتكييفات.',
+        ] as $suffix) {
+            if (mb_strlen($base . $suffix) <= 160) {
+                return $base . $suffix;
+            }
+        }
+
+        return $base . '.';
+    }
+
     public function show(Project $project): View
     {
         $project->loadMissing('service');
@@ -58,7 +83,7 @@ class PortfolioController extends Controller
 
         $this->seo()
             ->title($project->title . ' — أعمالنا')
-            ->description($project->summary ?: ('نموذج من أعمال خدماتي: ' . $project->title))
+            ->description($this->projectDescription($project))
             ->canonical($path)
             ->ogType('article')
             ->robots('index,follow');

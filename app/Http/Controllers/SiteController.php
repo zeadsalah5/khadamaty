@@ -57,7 +57,7 @@ class SiteController extends Controller
     {
         $this->seo()
             ->title('الأسعار والباقات — صيانة وتركيب تكييفات')
-            ->description('باقات وأسعار واضحة لصيانة وغسيل وشحن وتركيب التكييفات. السعر النهائي بيتأكد وقت المعاينة، والدفع بعد الشغل.')
+            ->description('باقات وأسعار واضحة لصيانة وغسيل وشحن فريون وتركيب التكييفات في ' . site('areas_label') . '، مكتوبة قبل ما الفني يبدأ. السعر النهائي بيتأكد وقت المعاينة، والدفع بعد الشغل.')
             ->canonical('/prices')
             ->robots('index,follow');
 
@@ -79,7 +79,7 @@ class SiteController extends Controller
     {
         $this->seo()
             ->title('الأسئلة الشائعة — المواعيد والدفع والضمان')
-            ->description('إجابات على أكتر الأسئلة المتكررة عن مواعيد الوصول، الدفع بعد الشغل، الضمان، والماركات اللي بنصلّحها.')
+            ->description('إجابات على أكتر الأسئلة المتكررة عن صيانة وتركيب التكييفات: الأسعار، مواعيد الوصول، الدفع بعد الشغل، الضمان، والماركات اللي بنصلّحها في ' . site('areas_label') . '.')
             ->canonical('/faq')
             ->robots('index,follow');
 
@@ -93,7 +93,7 @@ class SiteController extends Controller
     {
         $this->seo()
             ->title('اتصل بينا — احجز أو اسأل عن خدمتك')
-            ->description('كلّمنا على ' . site('phone') . ' أو على واتساب، أو ابعتلنا طلب خدمة. بنخدم ' . site('areas_label') . ' والدفع بعد الشغل.')
+            ->description('كلّمنا على ' . site('phone') . ' أو على واتساب، أو ابعتلنا طلب خدمة من الموقع وهنرجعلك نأكد المعاد. بنخدم ' . site('areas_label') . '، والسعر قبل الشغل والدفع بعد ما الشغل يخلص.')
             ->canonical('/contact')
             ->robots('index,follow');
 
@@ -126,7 +126,7 @@ class SiteController extends Controller
     {
         $this->seo()
             ->title('شخّص عطل التكييف — خطوة بخطوة')
-            ->description('مش عارف المشكلة فين؟ اختار العرض اللي بيحصل، وهنقولك الأسباب المحتملة والخدمة المناسبة — وتقدر تحجز على طول.')
+            ->description('مش عارف عطل التكييف فين؟ اختار اللي بيحصل (مش بيبرّد، صوت عالي، بيفصل لوحده، ريحة وحشة) وهنقولك الأسباب المحتملة والخدمة المناسبة، وتقدر تحجز فني على طول.')
             ->canonical('/diagnose')
             ->robots('index,follow');
 
@@ -168,7 +168,7 @@ class SiteController extends Controller
     {
         $this->seo()
             ->title('الضمان على الخدمة')
-            ->description('تفاصيل الضمان على خدمات صيانة وتركيب التكييفات.')
+            ->description($this->warrantyDescription())
             ->canonical('/warranty')
             // بتتفهرس بس لما «نطاق الضمان» و«استثناءات الضمان» يكونوا متملّيين من الإعدادات؛ غير كده مسودة noindex.
             ->robots(\App\Support\Site::hasWarrantyPage() ? 'index,follow' : 'noindex,follow');
@@ -176,6 +176,17 @@ class SiteController extends Controller
         return view('pages.warranty', [
             'breadcrumbs' => $this->crumbs('الضمان', '/warranty'),
         ]);
+    }
+
+    /** وصف صفحة الضمان: المدة من الإعدادات (warranty_months)، والباقي عام من غير وعود جديدة. */
+    protected function warrantyDescription(): string
+    {
+        $months = (int) site('warranty_months');
+        $lead   = $months > 0
+            ? 'ضمان ' . $months . ' شهور على الإصلاح وقطع الغيار اللي بنركّبها في خدمات صيانة وتركيب التكييفات. '
+            : 'الضمان على خدمات صيانة وتركيب التكييفات. ';
+
+        return $lead . 'اعرف الضمان بيغطي إيه ومابيغطيش إيه، وإزاي تطلبه لو حصلت مشكلة بعد الشغل.';
     }
 
     public function reviews(): View
