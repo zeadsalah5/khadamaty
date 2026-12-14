@@ -608,3 +608,11 @@ details[open] .faq-icon {
     outline: 3px solid var(--color-accent);
     outline-offset: 2px;
 }
+
+/* صفحات الإعلانات: نبضة خفيفة حوالين زرار الاتصال الثابت (بتقف مع تقليل الحركة من القاعدة العامة) */
+@keyframes lp-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(229, 23, 31, 0.45); }
+    70%  { box-shadow: 0 0 0 16px rgba(229, 23, 31, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(229, 23, 31, 0); }
+}
+.lp-pulse { animation: lp-pulse 2s ease-out infinite; }

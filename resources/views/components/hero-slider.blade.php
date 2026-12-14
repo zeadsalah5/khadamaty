@@ -1,3 +1,4 @@
+@props(['override' => null]) {{-- صفحات الإعلانات: ['eyebrow','title','subtitle'] --}}
 @php
     use Illuminate\Support\Facades\Storage;
 
@@ -61,6 +62,15 @@
             'hasImage'   => (bool) $bgUrl,
             'features'   => $features,
         ];
+    }
+
+    // صفحات الإعلانات (/lp/*): نفس الهيرو بالظبط بصورة أول شريحة، بس عنوان/وصف الخدمة — شريحة واحدة.
+    if ($override && ! empty($prepared)) {
+        $prepared = [array_merge($prepared[0], array_filter([
+            'eyebrow'    => $override['eyebrow'] ?? null,
+            'titleLines' => isset($override['title']) ? [$override['title']] : null,
+            'subtitle'   => $override['subtitle'] ?? null,
+        ], fn ($v) => $v !== null))];
     }
 
     $count = count($prepared);

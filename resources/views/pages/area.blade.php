@@ -211,6 +211,28 @@
     </section>
     @endif
 
+    {{-- ============ مقالات عن المنطقة (أدلة المدونة اللي الـ slug بتاعها فيه اسم المنطقة) ============ --}}
+    @php
+        $areaPosts = \App\Models\Post::query()->published()
+            ->where(fn ($q) => $q->where('slug', 'like', '%-' . $area->slug . '-%')->orWhere('slug', 'like', '%-' . $area->slug))
+            ->latest('published_at')->limit(6)->get(['slug', 'title_ar']);
+    @endphp
+    @if ($areaPosts->isNotEmpty())
+        <section class="mx-auto max-w-6xl px-4 pb-12">
+            <h2 class="text-2xl md:text-3xl font-extrabold mb-6">مقالات عن التكييف في {{ $title }}</h2>
+            <ul class="grid gap-3 sm:grid-cols-2">
+                @foreach ($areaPosts as $ap)
+                    <li>
+                        <a href="{{ route('blog.show', $ap->slug) }}"
+                           class="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 font-bold hover:border-brand hover:text-brand transition-colors">
+                            <span class="leading-snug">{{ $ap->title_ar }}</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
     {{-- ============ الأسئلة الشائعة ============ --}}
     @if (! $bodyMode && ! empty($area->faqs))
         <section class="bg-surface scroll-mt-20">

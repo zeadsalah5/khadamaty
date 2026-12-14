@@ -1,10 +1,18 @@
-@props(['publishedSlugs' => []])
+@props(['publishedSlugs' => [], 'only' => null, 'title' => null])
 
 @php
     // العنوان/الوصف من الداشبورد (قابل للتعديل)، والبطاقات من الخدمات المنشورة الحقيقية
     // (نفس خدمات صفحة /services بنفس الترتيب) — فتعديل أي خدمة ينعكس هنا تلقائياً.
+    // only (صفحات الإعلانات): الخدمات دي بس بنفس ترتيبها.
     $vs       = (array) site('visual_services');
     $services = \App\Models\Service::query()->published()->orderByDesc('updated_at')->get();
+    if (is_array($only)) {
+        $services = $services->filter(fn ($s) => in_array($s->slug, $only, true))
+            ->sortBy(fn ($s) => array_search($s->slug, $only, true))->values();
+    }
+    if ($title) {
+        $vs = ['title' => $title];
+    }
 @endphp
 
 @if ($services->isNotEmpty())

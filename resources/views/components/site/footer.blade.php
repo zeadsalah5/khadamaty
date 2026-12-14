@@ -101,6 +101,10 @@
     <div class="border-t border-white/10">
         <div class="mx-auto max-w-6xl px-4 py-5 text-center text-xs text-white/55">
             © {{ date('Y') }} {{ site('name') }} — جميع الحقوق محفوظة.
+            {{-- لينك الضمان في كل صفحة (كانت يتيمة) — بيظهر بس لما محتوى الضمان يكون متكتب --}}
+            @if (\App\Support\Site::hasWarrantyPage())
+                · <a href="{{ route('warranty') }}" class="underline underline-offset-4 hover:text-white">الضمان</a>
+            @endif
         </div>
     </div>
 </footer>

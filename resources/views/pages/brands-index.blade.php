@@ -26,7 +26,7 @@
                             {{-- مكان اللوجو: صورة لو موجودة، وإلا أول حرف --}}
                             <div class="shrink-0 w-14 h-14 rounded-xl bg-surface border border-line flex items-center justify-center overflow-hidden">
                                 @if (filled($brand->logo))
-                                    <x-img :src="'images/brands/' . $brand->logo" :alt="$brand->name_ar" class="w-full h-full object-contain p-1.5" />
+                                    <x-img :src="'images/brands/' . $brand->logo" :alt="$brand->name_ar" :width="64" :height="64" class="w-full h-full object-contain p-1.5" />
                                 @else
                                     <span class="text-xl font-extrabold text-brand brand-letter" data-letter="{{ mb_substr($brand->name_ar, 0, 1) }}" aria-hidden="true"></span>
                                 @endif

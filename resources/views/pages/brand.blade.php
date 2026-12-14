@@ -29,7 +29,7 @@
             {{-- مكان اللوجو: صورة لو موجودة، وإلا أول حرف من اسم الماركة --}}
             <div class="shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-surface border border-line flex items-center justify-center overflow-hidden">
                 @if (filled($brand->logo))
-                    <x-img :src="'images/brands/' . $brand->logo" :alt="$brand->name_ar" class="w-full h-full object-contain p-2" />
+                    <x-img :src="'images/brands/' . $brand->logo" :alt="$brand->name_ar" :width="80" :height="80" :lazy="false" class="w-full h-full object-contain p-2" />
                 @else
                     <span class="text-2xl md:text-3xl font-extrabold text-brand brand-letter" data-letter="{{ mb_substr($brand->name_ar, 0, 1) }}" aria-hidden="true"></span>
                 @endif
@@ -245,7 +245,7 @@
                 }
                 $q->orWhere('title_ar', 'like', '%'.$brand->name_ar.'%');
             })
-            ->latest('published_at')->limit(8)->get(['slug', 'title_ar']);
+            ->latest('published_at')->limit(30)->get(['slug', 'title_ar']);
     @endphp
     @if ($brandPosts->isNotEmpty())
         <section class="mx-auto max-w-6xl px-4 py-12 md:py-16">

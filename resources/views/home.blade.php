@@ -20,6 +20,15 @@
         ->pluck('key')
         ->all();
 
+    // صفحات الإعلانات (/lp/*): نفس تصميم الرئيسية، بمحتوى الخدمة بس — من غير أقسام الخدمات العامة والأسعار.
+    $landing = $landing ?? null;
+    if ($landing) {
+        $sections = array_values(array_diff($sections, ['services_1', 'services_2', 'services_3', 'services_link', 'pricing']));
+        if (! empty($landing['faqs'])) {
+            $faqs = $landing['faqs'];
+        }
+    }
+
     // روابط المناطق المنشورة (تتحوّل للينك في قسم المناطق).
     $areaLinks = \App\Models\Area::query()->published()->pluck('slug', 'name_ar');
     // الماركات المنشورة (من الداشبورد) — روابط داخلية لصفحات الماركات من الرئيسية.
@@ -47,7 +56,8 @@
     @switch($key)
 
         @case('hero')
-            <x-hero-slider />
+            <x-hero-slider :override="$landing['hero'] ?? null" />
+            @if (! $landing)
             {{-- إجابة مباشرة (AEO): مين إحنا وبنعمل إيه وبكام وفين — في فقرة واحدة قابلة للاقتباس --}}
             <section class="mx-auto max-w-4xl px-4 pt-10">
                 <p class="text-lg leading-loose text-ink/90 text-center">
@@ -57,10 +67,12 @@
                     والدفع بعد ما تجرّب التبريد. بنستقبل الطلبات 24/7{{ \App\Support\Site::phoneDisplay() ? ' على ' . \App\Support\Site::phoneDisplay() : '' }}.
                 </p>
             </section>
+            @endif
             @break
 
         @case('visual_services')
-            <x-home.visual-services :published-slugs="$publishedServiceSlugs" />
+            <x-home.visual-services :published-slugs="$publishedServiceSlugs"
+                :only="$landing['service_slugs'] ?? null" :title="$landing['services_title'] ?? null" />
             @break
 
         @case('about')

@@ -72,9 +72,6 @@ class AreaController extends PageController
 
         $draft = $this->previewDraft($area);
 
-        // الخدمات الأكثر طلباً في المنطقة (المنشورة بس) — بترتيب ما اتكتبت.
-        $services = $this->publishedServices($area->top_services ?? []);
-
         // slugs الخدمات اللي ليها صفحة (منطقة × خدمة) منشورة — الكارت يوصّل للصفحة المخصّصة.
         $areaServiceSlugs = AreaServicePage::query()->published()
             ->where('area_id', $area->id)
@@ -82,6 +79,13 @@ class AreaController extends PageController
             ->get()
             ->map(fn (AreaServicePage $p) => $p->service?->slug)
             ->filter()->values()->all();
+
+        // الخدمات الأكثر طلباً في المنطقة (بترتيب ما اتكتبت) + أي خدمة ليها صفحة (منطقة × خدمة) منشورة،
+        // عشان مفيش صفحة منطقة × خدمة تفضل يتيمة (من غير لينك من صفحة المنطقة الأم).
+        $services = $this->publishedServices(array_values(array_unique(array_merge(
+            (array) ($area->top_services ?? []),
+            $areaServiceSlugs,
+        ))));
 
         // الماركات المنشورة للروابط الداخلية (المنطقة => الماركات).
         $brands = Brand::query()->published()->orderBy('name_ar')->get();

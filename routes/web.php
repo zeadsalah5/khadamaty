@@ -121,6 +121,10 @@ Route::post('/compare/add', [CompareController::class, 'add'])->middleware('thro
 Route::post('/compare/remove', [CompareController::class, 'remove'])->middleware('throttle:30,1')->name('compare.remove');
 Route::post('/compare/clear', [CompareController::class, 'clear'])->middleware('throttle:30,1')->name('compare.clear');
 
+// صفحات الإعلانات (Google Ads) — noindex وبرّه الـ sitemap. الصفحات المتاحة في config/landing.php.
+Route::get('/lp/{page}', [\App\Http\Controllers\LandingController::class, 'show'])
+    ->where('page', '[a-z0-9-]+')->name('landing');
+
 // تقييم للشركة من فورم /reviews — بيتحفظ pending لحد الاعتماد من الداشبورد.
 Route::post('/reviews', [\App\Http\Controllers\ReviewController::class, 'store'])
     ->middleware('throttle:5,10') // 5 محاولات كل 10 دقايق من نفس الـ IP (شاملة محاولات الأخطاء)
@@ -159,6 +163,7 @@ Route::middleware(SetCacheHeaders::class)->group(function () {
         ->where('type', 'services|appliances|areas|brands|brand-services|area-services|blog|products|vendors|portfolio');
     Route::get('/robots.txt', RobotsController::class);
     Route::get('/llms.txt', \App\Http\Controllers\LlmsTxtController::class);
+    Route::get('/llms-full.txt', [\App\Http\Controllers\LlmsTxtController::class, 'full']);
 });
 
 /*

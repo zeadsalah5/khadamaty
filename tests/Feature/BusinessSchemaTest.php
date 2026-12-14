@@ -52,21 +52,23 @@ class BusinessSchemaTest extends TestCase
     {
         $blocks = $this->schemaBlocks('/');
 
-        $biz = collect($blocks)->firstWhere('@type', 'HVACBusiness');
+        $biz = collect($blocks)->first(fn ($b) => in_array('HVACBusiness', (array) ($b['@type'] ?? []), true));
         $web = collect($blocks)->firstWhere('@type', 'WebSite');
 
         $this->assertNull(collect($blocks)->firstWhere('@type', 'Organization'), 'كيان واحد بس (HVACBusiness) من غير Organization منفصل.');
         $this->assertNotNull($biz, 'لازم يبقى فيه HVACBusiness.');
-        $this->assertSame('خدماتي للتكييفات', $biz['alternateName']);
+        $this->assertContains('خدماتي للتكييفات', $biz['alternateName']);
+        $this->assertContains('Khadamaty AC', $biz['alternateName']);
         $this->assertStringNotContainsString('خدماتي — خدماتي', $biz['description']);
         $this->assertSame($biz['@id'], $web['publisher']['@id'], 'الموقع لازم يبقى تبع نفس الكيان.');
     }
 
     public function test_optional_business_fields_are_omitted_until_filled(): void
     {
-        $biz = collect($this->schemaBlocks('/'))->firstWhere('@type', 'HVACBusiness');
+        $biz = collect($this->schemaBlocks('/'))->first(fn ($b) => in_array('HVACBusiness', (array) ($b['@type'] ?? []), true));
 
-        $this->assertArrayNotHasKey('address', $biz, 'من غير مدينة متسجّلة مايتطبعش عنوان.');
+        $this->assertArrayNotHasKey('addressLocality', $biz['address'], 'من غير مدينة متسجّلة مفيش عنوان تفصيلي (نشاط بيخدم مناطق).');
+        $this->assertSame('EG', $biz['address']['addressCountry']);
         $this->assertArrayNotHasKey('priceRange', $biz);
         $this->assertArrayNotHasKey('openingHoursSpecification', $biz);
     }
@@ -81,7 +83,7 @@ class BusinessSchemaTest extends TestCase
             ['days' => [], 'opens' => '', 'closes' => ''], // سطر ناقص => بيتشال
         ]);
 
-        $biz = collect($this->schemaBlocks('/'))->firstWhere('@type', 'HVACBusiness');
+        $biz = collect($this->schemaBlocks('/'))->first(fn ($b) => in_array('HVACBusiness', (array) ($b['@type'] ?? []), true));
 
         $this->assertSame('٢٠٠–١٥٠٠ ج', $biz['priceRange']);
         $this->assertSame('مدينة نصر', $biz['address']['addressLocality']);

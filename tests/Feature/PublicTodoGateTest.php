@@ -132,7 +132,7 @@ class PublicTodoGateTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('"@type":"City"', false)
+            ->assertSee('"@type":"Place"', false)
             ->assertSee($area->name_ar);
     }
 
