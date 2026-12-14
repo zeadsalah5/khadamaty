@@ -32,14 +32,25 @@ class SiteController extends Controller
     public function about(): View
     {
         $this->seo()
-            ->title('مين إحنا — خدمة وصيانة تكييفات وأجهزة')
-            ->description('خدماتي فريق فنيين متخصصين في صيانة وتركيب وإصلاح التكييفات والأجهزة في ' . site('areas_label') . '. اعرف طريقتنا في الشغل وليه تختارنا.')
+            ->title('مين إحنا — خدماتي للتكييفات من ' . (int) site('experience_years', 15) . ' سنة')
+            ->description($this->aboutDescription())
             ->canonical('/about')
             ->robots('index,follow');
 
         return view('pages.about', [
             'breadcrumbs' => $this->crumbs('مين إحنا', '/about'),
         ]);
+    }
+
+    /** وصف «مين إحنا» في جوجل: سنين الخبرة + حجم الفريق (من الإعدادات، والعدد الفاضي مابيتذكرش). */
+    protected function aboutDescription(): string
+    {
+        $techs = (int) site('technicians_count');
+        $assts = (int) site('assistants_count');
+        $team  = $techs > 0 ? '، بفريق ' . $techs . ' فني' . ($assts > 0 ? ' و' . $assts . ' مساعد' : '') : '';
+
+        return 'خدماتي للتكييفات: من ' . (int) site('experience_years', 15) . ' سنة في صيانة وتركيب وإصلاح التكييفات في '
+            . site('areas_label') . $team . '. اعرف طريقتنا في الشغل وليه تختارنا.';
     }
 
     public function prices(): View
@@ -100,8 +111,8 @@ class SiteController extends Controller
         }
 
         $this->seo()
-            ->title('اطلب خدمة — احجز فني تكييفات وأجهزة')
-            ->description('املأ فورم الطلب: اختار الخدمة ونوع الجهاز والمنطقة والوقت المناسب، وهنتواصل معاك نأكد المعاد. الدفع بعد الشغل.')
+            ->title('اطلب خدمة — احجز فني تكييفات')
+            ->description('املأ فورم الطلب: اختار الخدمة ونوع التكييف والمنطقة والوقت المناسب، وهنتواصل معاك نأكد المعاد. الدفع بعد الشغل.')
             ->canonical('/request-service')
             ->robots('index,follow');
 
@@ -157,7 +168,7 @@ class SiteController extends Controller
     {
         $this->seo()
             ->title('الضمان على الخدمة')
-            ->description('تفاصيل الضمان على خدمات صيانة وتركيب التكييفات والأجهزة.')
+            ->description('تفاصيل الضمان على خدمات صيانة وتركيب التكييفات.')
             ->canonical('/warranty')
             // بتتفهرس بس لما «نطاق الضمان» و«استثناءات الضمان» يكونوا متملّيين من الإعدادات؛ غير كده مسودة noindex.
             ->robots(\App\Support\Site::hasWarrantyPage() ? 'index,follow' : 'noindex,follow');
@@ -174,7 +185,7 @@ class SiteController extends Controller
         // فاضي => noindex,follow ومش بيدخل السايت ماب (متضافش في SitemapController).
         $this->seo()
             ->title('آراء العملاء — تجارب حقيقية')
-            ->description('آراء وتقييمات عملائنا عن خدمات صيانة وتركيب التكييفات والأجهزة.')
+            ->description('آراء وتقييمات عملائنا عن خدمات صيانة وتركيب التكييفات.')
             ->canonical('/reviews')
             ->robots($reviews->isEmpty() ? 'noindex,follow' : 'index,follow');
 

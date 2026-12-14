@@ -45,7 +45,7 @@ foreach (\App\Support\Redirects::all() as $from => $redirect) {
 Route::get('/', function () {
     // عنوان قصير ومركّز للرئيسية (أقل من 60 حرف مع اللاحقة | خدماتي)
     app(\App\Support\Seo::class)
-        ->title('صيانة وتركيب تكييفات وأجهزة منزلية')
+        ->title('صيانة وتركيب تكييفات في القاهرة والجيزة')
         ->canonical('/');
 
     return view('home');

@@ -32,6 +32,7 @@ class ManageSiteSettings extends Page implements HasForms
         return [
             'name' => 'company',
             'tagline' => 'company',
+            'logo_text' => 'company',
             'areas_label' => 'company',
             'phone' => 'company',
             'phone_tel' => 'company',
@@ -41,6 +42,8 @@ class ManageSiteSettings extends Page implements HasForms
             'order_notify_whatsapp' => 'company',
             'working_hours' => 'company',
             'experience_years' => 'company',
+            'technicians_count' => 'company',
+            'assistants_count' => 'company',
             'social_links' => 'company',
             'opening_hours' => 'company',
             'price_range' => 'company',
@@ -80,6 +83,9 @@ class ManageSiteSettings extends Page implements HasForms
                 Forms\Components\Tabs\Tab::make('بيانات الشركة')->schema([
                     Forms\Components\TextInput::make('name')
                         ->label('اسم الموقع')->required()->maxLength(255),
+                    Forms\Components\TextInput::make('logo_text')
+                        ->label('الاسم جنب اللوجو')->maxLength(60)
+                        ->helperText('بيظهر في الهيدر والفوتر (مثلاً «خدماتي للتكييفات»). لو فاضي بيظهر اسم الموقع.'),
                     Forms\Components\TextInput::make('tagline')
                         ->label('الشعار النصي / وصف قصير')->maxLength(255),
                     Forms\Components\TextInput::make('areas_label')
@@ -100,7 +106,13 @@ class ManageSiteSettings extends Page implements HasForms
                         ->helperText('بيظهر في الفوتر لو متملّي.'),
                     Forms\Components\TextInput::make('experience_years')
                         ->label('سنوات الخبرة')->numeric()->minValue(1)->maxValue(80)
-                        ->helperText('بتظهر في صفحة «أعمالنا» (مثلاً 15).'),
+                        ->helperText('بتظهر في صفحة «أعمالنا» و«مين إحنا» (مثلاً 15).'),
+                    Forms\Components\TextInput::make('technicians_count')
+                        ->label('عدد الفنيين')->numeric()->minValue(0)->maxValue(1000)
+                        ->helperText('بيظهر في صفحة «مين إحنا». سيبه فاضي لو مش عايز تذكره.'),
+                    Forms\Components\TextInput::make('assistants_count')
+                        ->label('عدد المساعدين')->numeric()->minValue(0)->maxValue(1000)
+                        ->helperText('بيظهر في صفحة «مين إحنا». سيبه فاضي لو مش عايز تذكره.'),
                     Forms\Components\TextInput::make('order_notify_email')
                         ->label('إيميل إشعارات الطلبات (اختياري)')->email()->maxLength(255)
                         ->helperText('يتبعتله إيميل بكل طلب جديد من المتجر. سيبه فاضي لو مش عايز.'),

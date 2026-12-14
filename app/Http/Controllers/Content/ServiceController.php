@@ -15,7 +15,7 @@ class ServiceController extends PageController
     protected string $basePath = '/services';
     protected string $indexTitle = 'خدماتنا';
     protected string $indexSeoTitle = 'خدمات صيانة وتركيب وتنظيف التكييفات';
-    protected string $indexSubtitle = 'صيانة وتركيب وشحن وإصلاح التكييفات والأجهزة — بأيدي فنيين متخصصين.';
+    protected string $indexSubtitle = 'صيانة وغسيل وتركيب وشحن وإصلاح التكييفات — بأيدي فنيين متخصصين.';
     protected string $indexSeoDescription = 'كل خدمات التكييفات في مكان واحد: صيانة وغسيل وشحن فريون وتركيب وتأسيس مواسير وفك ونقل وإصلاح أعطال وتسريب — فني متخصص يوصلك والدفع بعد الشغل.';
     protected string $singleType = 'service';
 

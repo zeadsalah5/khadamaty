@@ -25,7 +25,7 @@
     {{-- الاسم كنص --}}
     <span class="leading-none">
         <span class="block text-lg font-extrabold tracking-tight" style="color: {{ $text }}">
-            {{ site('name') }}
+            {{ site('logo_text') ?: site('name') }}
         </span>
         <span class="block text-[11px] font-medium mt-0.5" style="color: {{ $sub }}; opacity: {{ $subOpacity }}">
             {{ site('tagline') }}

@@ -81,7 +81,7 @@ class Seo
     {
         $company = site('name');
         $part = $this->title
-            ?: 'صيانة وتركيب تكييفات وأجهزة منزلية في ' . site('areas_label');
+            ?: 'صيانة وتركيب تكييفات في ' . site('areas_label');
 
         // لو العنوان (من الداشبورد) منتهي باسم الموقع أصلاً، مانكررهوش.
         $part = trim(preg_replace('/[\s|\-–—]+' . preg_quote($company, '/') . '\s*$/u', '', $part));
@@ -99,7 +99,7 @@ class Seo
     public function getDescription(): string
     {
         return $this->description
-            ?: site('name') . ' — صيانة وتركيب وإصلاح التكييفات والأجهزة المنزلية في '
+            ?: site('name') . ' — صيانة وتركيب وغسيل وإصلاح التكييفات في '
                . site('areas_label') . '. احجز فني متخصص والدفع بعد الشغل.';
     }
 
