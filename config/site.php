@@ -48,6 +48,8 @@ return [
     'warranty_months'     => 6,
     'warranty_scope'      => '',   // مثال: ضمان على الشغل والقطع اللي بنركّبها
     'warranty_exclusions' => '',   // مثال: مبيشملش الأعطال الناتجة عن سوء الاستخدام
+    'warranty_details'    => '',   // Markdown اختياري تحت النطاق والاستثناءات في /warranty (جدول، خطوات طلب الضمان…)
+    'warranty_faqs'       => [],   // [['q' => …, 'a' => …]] أسئلة شائعة في /warranty + FAQPage schema
 
     /*
     | إعدادات SEO / النطاق الأساسي (canonical)

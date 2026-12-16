@@ -2,9 +2,24 @@
 
 {{--
     صفحة الضمان (/warranty) — بتتفهرس لما النطاق والاستثناءات يتملّوا من الإعدادات (غير كده noindex).
-    المحتوى من إعدادات الموقع (warranty_months / warranty_scope / warranty_exclusions).
-    بدون schema للضمان. لو الحقول فاضية بتظهر ملاحظة إنها لسه مش متكتبة.
+    المحتوى من إعدادات الموقع (warranty_months / warranty_scope / warranty_exclusions)،
+    وتحته اختياري: warranty_details (Markdown آمن) وwarranty_faqs (أسئلة + FAQPage schema).
+    بدون schema للضمان نفسه. لو النطاق أو الاستثناءات فاضيين بتظهر ملاحظة إنها لسه مش متكتبة.
 --}}
+
+@php
+    $warrantyReady = filled(site('warranty_scope')) && filled(site('warranty_exclusions'));
+    $warrantyFaqs = $warrantyReady
+        ? collect((array) site('warranty_faqs', []))
+            ->filter(fn ($f) => filled($f['q'] ?? null) && filled($f['a'] ?? null))->values()->all()
+        : [];
+@endphp
+
+@push('schema')
+    @if (! empty($warrantyFaqs))
+        <x-schema.faq-page :items="$warrantyFaqs" />
+    @endif
+@endpush
 
 @section('content')
 
@@ -37,6 +52,29 @@
                     <p class="text-muted leading-loose">{{ $exclusions }}</p>
                 </div>
             </div>
+
+            @if (filled(site('warranty_details')))
+                <div class="max-w-3xl article-body mt-10">
+                    {!! \App\Support\ArticleContent::fromMarkdown((string) site('warranty_details'))->html !!}
+                </div>
+            @endif
+
+            @if (! empty($warrantyFaqs))
+                <div class="mt-12">
+                    <h2 class="text-2xl md:text-3xl font-extrabold mb-6">أسئلة شائعة عن الضمان</h2>
+                    <div class="max-w-3xl space-y-3">
+                        @foreach ($warrantyFaqs as $faq)
+                            <details class="group rounded-xl border border-line bg-white p-5">
+                                <summary class="flex items-center justify-between cursor-pointer font-bold text-lg">
+                                    {{ $faq['q'] }}
+                                    <svg class="faq-icon w-5 h-5 text-brand transition-transform shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </summary>
+                                <p class="text-muted leading-relaxed mt-3">{{ inline_md($faq['a']) }}</p>
+                            </details>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         @else
             <div class="rounded-2xl border border-dashed border-line bg-surface p-6 text-muted leading-relaxed">
                 تفاصيل الضمان لسه بتتجهّز. تواصل معانا على {{ site('phone') }} ونوضّحلك تفاصيل الضمان على خدمتك.

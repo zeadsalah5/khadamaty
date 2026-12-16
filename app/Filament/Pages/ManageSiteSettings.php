@@ -59,6 +59,8 @@ class ManageSiteSettings extends Page implements HasForms
             'warranty_months' => 'warranty',
             'warranty_scope' => 'warranty',
             'warranty_exclusions' => 'warranty',
+            'warranty_details' => 'warranty',
+            'warranty_faqs' => 'warranty',
             'default_og_image' => 'seo',
             'twitter_handle' => 'seo',
             'google_ads_id' => 'seo',
@@ -279,6 +281,20 @@ class ManageSiteSettings extends Page implements HasForms
                     Forms\Components\Textarea::make('warranty_exclusions')
                         ->label('استثناءات الضمان')->rows(3)
                         ->helperText('مثال: مبيشملش الأعطال الناتجة عن سوء الاستخدام أو عبث طرف تاني.'),
+                    Forms\Components\Textarea::make('warranty_details')
+                        ->label('تفاصيل إضافية لصفحة الضمان (Markdown)')->rows(14)
+                        ->helperText('بتظهر في /warranty تحت النطاق والاستثناءات. تقدر تستخدم عناوين ## وقوايم وجداول. اختياري.'),
+                    Forms\Components\Repeater::make('warranty_faqs')
+                        ->label('أسئلة شائعة عن الضمان')
+                        ->schema([
+                            Forms\Components\TextInput::make('q')->label('السؤال')->required()->maxLength(200),
+                            Forms\Components\Textarea::make('a')->label('الإجابة')->required()->rows(3),
+                        ])
+                        ->itemLabel(fn (array $state): ?string => $state['q'] ?? null)
+                        ->collapsible()
+                        ->addActionLabel('إضافة سؤال')
+                        ->helperText('بتظهر في آخر صفحة /warranty وفي نتائج جوجل كأسئلة شائعة. اختياري.')
+                        ->columnSpanFull(),
                 ])->columns(1),
             ])->columnSpanFull(),
         ];
