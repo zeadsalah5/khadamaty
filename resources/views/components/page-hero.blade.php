@@ -1,4 +1,4 @@
-@props(['title', 'subtitle' => null, 'breadcrumbs' => []])
+@props(['title', 'subtitle' => null, 'breadcrumbs' => [], 'image' => null])
 
 <x-breadcrumbs :items="$breadcrumbs" />
 
@@ -8,3 +8,8 @@
         <p class="text-muted text-lg max-w-2xl">{{ $subtitle }}</p>
     @endif
 </header>
+
+{{-- صورة الصفحة من «صور الصفحات» (image = مفتاح الصفحة). مفيش صورة = مفيش حاجة. --}}
+@if ($image)
+    <x-page-image :slug="$image" :alt="$title" />
+@endif

@@ -21,6 +21,8 @@
     </p>
 </header>
 
+<x-page-image slug="ac_calculator" alt="حاسبة قدرة التكييف المناسب للغرفة" />
+
 {{-- ============ الحاسبة ============ --}}
 <section class="mx-auto max-w-4xl px-4 pb-6">
     {{-- المقاسات والمعامل من الداشبورد (AcCalculator) — الـ JS بيقراهم من هنا مش من البيلد --}}

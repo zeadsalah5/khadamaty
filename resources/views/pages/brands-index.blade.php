@@ -14,7 +14,7 @@
 
 @section('content')
     <style>.brand-letter::before{content:attr(data-letter)}</style>
-    <x-page-hero :title="$title" :subtitle="$subtitle ?? null" :breadcrumbs="$breadcrumbs ?? []" />
+    <x-page-hero :title="$title" :subtitle="$subtitle ?? null" :breadcrumbs="$breadcrumbs ?? []" image="brands" />
 
     <section class="mx-auto max-w-6xl px-4 pb-6">
         @if ($brands->isNotEmpty())

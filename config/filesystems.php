@@ -142,6 +142,26 @@ return [
             'report' => false,
         ],
 
+        // صور صفحات المناطق (/areas/{slug}) — public/images/areas (بتترفع من الداشبورد).
+        'areas' => [
+            'driver' => 'local',
+            'root' => public_path('images/areas'),
+            'url' => '/images/areas',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // صور الصفحات الثابتة (مين إحنا، الأسعار، الأسئلة…) — public/images/pages، من «صور الصفحات» في الداشبورد.
+        'pages' => [
+            'driver' => 'local',
+            'root' => public_path('images/pages'),
+            'url' => '/images/pages',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         // صور معرض الأعمال (Portfolio) — public/images/portfolio.
         'portfolio' => [
             'driver' => 'local',

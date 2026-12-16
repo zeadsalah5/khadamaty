@@ -12,7 +12,7 @@
 @endif
 
 @section('content')
-    <x-page-hero :title="$title" :subtitle="$subtitle ?? null" :breadcrumbs="$breadcrumbs ?? []" />
+    <x-page-hero :title="$title" :subtitle="$subtitle ?? null" :breadcrumbs="$breadcrumbs ?? []" image="areas" />
 
     <section class="mx-auto max-w-6xl px-4 pb-6">
         @if ($areas->isNotEmpty())

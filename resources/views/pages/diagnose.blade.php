@@ -88,7 +88,8 @@
     <x-page-hero
         title="شخّص عطل تكييفك"
         subtitle="مش عارف المشكلة فين؟ اختار العرض اللي بيحصل، وهنوريك الأسباب المحتملة والخدمة المناسبة — وتقدر تحجز على طول."
-        :breadcrumbs="$breadcrumbs" />
+        :breadcrumbs="$breadcrumbs"
+        image="diagnose" />
 
     {{-- بدون JS: نظهّر كل النتايج ونخفي أزرار المعالج --}}
     <noscript>

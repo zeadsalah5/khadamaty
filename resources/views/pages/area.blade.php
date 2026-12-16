@@ -86,6 +86,12 @@
         </div>
     </header>
 
+    {{-- ============ صورة المنطقة (تتخفى لو مفيش صورة مرفوعة) ============ --}}
+    @if ($area->imageUrl())
+        <x-cover-image :src="$area->imageUrl()"
+                       :alt="filled($area->image_alt) ? $area->image_alt : (filled($area->h1) ? $area->h1 : 'خدمات التكييف في ' . $title)" />
+    @endif
+
     {{-- ============ المقدمة (طبيعة المنطقة والمباني) ============ --}}
     @if (filled($area->intro))
         <section class="mx-auto max-w-6xl px-4 pb-4">

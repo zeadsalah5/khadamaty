@@ -10,7 +10,8 @@
     <x-page-hero
         title="اطلب خدمة"
         subtitle="قولنا محتاج إيه وفين وإمتى، وإحنا نرجعلك نأكد المعاد والسعر التقريبي. الدفع بعد ما الشغل يخلص."
-        :breadcrumbs="$breadcrumbs" />
+        :breadcrumbs="$breadcrumbs"
+        image="request_service" />
 
     {{-- مميزات سريعة --}}
     <section class="mx-auto max-w-4xl px-4 pb-8">

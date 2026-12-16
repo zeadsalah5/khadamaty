@@ -15,7 +15,8 @@
     <x-page-hero
         title="مين إحنا"
         subtitle="«خدماتي للتكييفات» من {{ $years }} سنة في صيانة وتركيب وإصلاح التكييفات في {{ site('areas_label') }} — شغل نضيف، مواعيد محترمة، والدفع بعد ما تتأكد إن كل حاجة تمام."
-        :breadcrumbs="$breadcrumbs" />
+        :breadcrumbs="$breadcrumbs"
+        image="about" />
 
     {{-- قصتنا / فكرتنا --}}
     <section class="mx-auto max-w-3xl px-4 pb-4">

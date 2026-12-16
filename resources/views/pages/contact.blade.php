@@ -9,7 +9,8 @@
     <x-page-hero
         title="اتصل بينا"
         subtitle="أي وقت تحتاجنا، إحنا قريّبين. اختار الطريقة اللي تريّحك — مكالمة، واتساب، أو تبعتلنا طلب خدمة وإحنا نرجعلك."
-        :breadcrumbs="$breadcrumbs" />
+        :breadcrumbs="$breadcrumbs"
+        image="contact" />
 
     {{-- طرق التواصل --}}
     <section class="mx-auto max-w-6xl px-4 pb-4">

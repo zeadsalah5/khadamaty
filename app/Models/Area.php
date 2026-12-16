@@ -5,13 +5,14 @@ namespace App\Models;
 use App\Models\Concerns\HasReviewWorkflow;
 use App\Models\Concerns\Publishable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Area extends Model
 {
     use HasReviewWorkflow, Publishable;
 
     protected $fillable = [
-        'slug', 'name_ar', 'h1', 'is_featured', 'featured_order', 'excerpt', 'intro',
+        'slug', 'name_ar', 'h1', 'image', 'image_alt', 'is_featured', 'featured_order', 'excerpt', 'intro',
         'common_problems', 'neighborhoods', 'top_services', 'eta_note', 'faqs',
         'delivers', 'delivery_fee', 'delivery_note',
         'seo_title', 'seo_description',
@@ -38,6 +39,12 @@ class Area extends Model
      * الحقول اللي بتتفحص للـ TODO وتدخل في حساب التشابه.
      * eta_note مستثنى (معلومة تشغيلية محلية اختيارية — TODO فيها تذكير مش مانع).
      */
+    /** رابط صورة المنطقة (اختيارية) — null لو مفيش صورة مرفوعة. */
+    public function imageUrl(): ?string
+    {
+        return filled($this->image) ? Storage::disk('areas')->url($this->image) : null;
+    }
+
     public function reviewableTextFields(): array
     {
         return ['name_ar', 'excerpt', 'intro', 'common_problems', 'neighborhoods',

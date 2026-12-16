@@ -51,7 +51,8 @@
     <x-page-hero
         title="الأسعار والباقات"
         subtitle="أسعار واضحة من غير مفاجآت. بنديك سعر مبدئي وقت الحجز، وبيتأكد وقت المعاينة قبل أي شغل — والدفع بعد ما تتأكد إن كل حاجة تمام."
-        :breadcrumbs="$breadcrumbs" />
+        :breadcrumbs="$breadcrumbs"
+        image="prices" />
 
     {{-- إزاي بنحسب السعر --}}
     <section class="mx-auto max-w-6xl px-4 pb-4">

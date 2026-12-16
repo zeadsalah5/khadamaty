@@ -14,7 +14,8 @@
     <x-page-hero
         title="الأسئلة الشائعة"
         subtitle="جمعنا لك أكتر الأسئلة اللي بتتكرر قبل الحجز. لو لقيت سؤالك هنا، تمام — ولو لأ، إحنا على بُعد رسالة."
-        :breadcrumbs="$breadcrumbs" />
+        :breadcrumbs="$breadcrumbs"
+        image="faq" />
 
     <section class="mx-auto max-w-3xl px-4 pb-4">
         <div class="space-y-3">

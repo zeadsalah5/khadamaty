@@ -46,6 +46,17 @@ class AreaResource extends Resource
                     Forms\Components\TextInput::make('featured_order')->label('ترتيبها في المميّزة')
                         ->numeric()->minValue(1)->maxValue(99)->helperText('1 = الأولى.'),
                     Forms\Components\Textarea::make('excerpt')->label('الملخّص')->rows(2)->maxLength(300)->columnSpanFull(),
+                    Forms\Components\FileUpload::make('image')
+                        ->label('صورة المنطقة (اختياري)')
+                        ->image()->disk('areas')->visibility('public')->maxSize(4096)
+                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                        ->saveUploadedFileUsing(fn ($file) => \App\Support\ImageUploads::storeWebp($file, 'areas'))
+                        ->imagePreviewHeight('120')
+                        ->helperText('بتظهر في صفحة المنطقة تحت العنوان، بنسبة 16:9. لو فاضية مفيش صورة.')
+                        ->columnSpanFull(),
+                    Forms\Components\TextInput::make('image_alt')
+                        ->label('نص بديل للصورة')->maxLength(255)->columnSpanFull()
+                        ->helperText('وصف قصير للصورة. لو فاضي بيتحط عنوان الصفحة (H1).'),
                     Forms\Components\MarkdownEditor::make('intro')->label('المقدمة (طبيعة المنطقة)')
                         ->columnSpanFull()->disableToolbarButtons(['attachFiles']),
                     Forms\Components\TextInput::make('eta_note')->label('زمن الوصول التقريبي (اختياري)')->columnSpanFull(),

@@ -30,6 +30,8 @@
         <p class="text-muted text-lg leading-relaxed">بنقدّم ضمان على الشغل اللي بننفّذه. التفاصيل تحت.</p>
     </header>
 
+    <x-page-image slug="warranty" alt="الضمان على الخدمة" />
+
     <section class="mx-auto max-w-4xl px-4 pb-16">
         @php
             $scope = site('warranty_scope');

@@ -13,7 +13,7 @@
 @endif
 
 @section('content')
-    <x-page-hero :title="$title" :subtitle="$subtitle ?? null" :breadcrumbs="$breadcrumbs ?? []" />
+    <x-page-hero :title="$title" :subtitle="$subtitle ?? null" :breadcrumbs="$breadcrumbs ?? []" :image="! empty($isIndex) ? 'blog' : null" />
 
     @if ($isIndex ?? false)
         {{-- لينك ثابت لأهم مقال (لصفحة المدونة الرئيسية بس، مش التصنيفات) --}}
