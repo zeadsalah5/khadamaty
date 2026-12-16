@@ -140,10 +140,15 @@ class Post extends Model
 
     /**
      * مقالات ذات صلة: نفس الماركة الأول (لو المقالة مربوطة بماركة)، وبعدها نفس التصنيف، وتكمّل من الأحدث.
+     * مقالة ماركة عمرها ما تعرض مقالات ماركة تانية (مقالة شارب مابتجيبش كاريير): التكملة من المقالات العامة بس.
+     * والمقالة العامة بتعرض مقالات عامة بس.
      */
     public function relatedPosts(int $limit = 3): Collection
     {
-        $base = static::query()->published()->where('id', '!=', $this->id);
+        $base = static::query()->published()->where('id', '!=', $this->id)
+            ->where(fn ($q) => $this->brand_id
+                ? $q->whereNull('brand_id')->orWhere('brand_id', $this->brand_id)
+                : $q->whereNull('brand_id'));
 
         $picked = new Collection();
         if ($this->brand_id) {

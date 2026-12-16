@@ -32,7 +32,7 @@
                 <x-service-icon :name="$serviceIcon" class="w-8 h-8 md:w-9 md:h-9" />
             </div>
             <div class="min-w-0">
-                <p class="text-muted font-semibold mb-1">{{ $service->name_ar }} — {{ $brand->name_ar }}</p>
+                <p class="text-muted font-semibold mb-1">{{ $service->name_ar }} {{ $brand->name_ar }}</p>
                 <h1 class="text-3xl md:text-4xl font-extrabold mb-3">{{ $title }}</h1>
                 @if ($service->excerpt)
                     <p class="text-muted text-lg leading-relaxed max-w-2xl">{{ $service->excerpt }}</p>
@@ -78,7 +78,7 @@
             <div class="mx-auto max-w-6xl px-4 py-12 md:py-16">
                 <div class="max-w-2xl mb-6">
                     <h2 class="text-2xl md:text-3xl font-extrabold mb-2">{{ $isInstall ? 'أخطاء التركيب اللي بنتجنبها' : 'أعطال ' . $brand->name_ar . ' الشائعة اللي بنتعامل معاها' }}</h2>
-                    <p class="text-muted leading-relaxed">بنكشف ونحدد السبب الحقيقي قبل أي إصلاح — من غير تغيير قطع من غير داعي.</p>
+                    <p class="text-muted leading-relaxed">بنكشف ونحدد السبب الحقيقي قبل أي إصلاح، ومن غير ما نغيّر قطع من غير داعي.</p>
                 </div>
                 <ul class="grid gap-3 sm:grid-cols-2">
                     @foreach ($page->common_faults as $fault)
