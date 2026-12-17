@@ -14,7 +14,13 @@
     if (! preg_match('/^[A-Za-z0-9_-]+$/', $adsCallLabel)) { $adsCallLabel = ''; }
     if (! preg_match('/^[A-Za-z0-9_-]+$/', $adsWaLabel)) { $adsWaLabel = ''; }
     $customHead = (string) site('custom_head');
+    $bingVerify = trim((string) site('bing_site_verification'));
+    if (! preg_match('/^[A-Za-z0-9]+$/', $bingVerify)) { $bingVerify = ''; }
 @endphp
+
+@if ($bingVerify !== '')
+<meta name="msvalidate.01" content="{{ $bingVerify }}">
+@endif
 
 @if ($gtm !== '')
 <!-- Google Tag Manager -->

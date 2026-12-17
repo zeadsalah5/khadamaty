@@ -48,6 +48,10 @@ return [
     'warranty_months'     => 6,
     'warranty_scope'      => '',   // مثال: ضمان على الشغل والقطع اللي بنركّبها
     'warranty_exclusions' => '',   // مثال: مبيشملش الأعطال الناتجة عن سوء الاستخدام
+    'bing_site_verification' => '', // قيمة msvalidate.01 من Bing Webmaster Tools
+    'indexnow_enabled'    => false,
+    'indexnow_key'        => '',   // بيتولّد تلقائياً (migration)، ومش بيتعدّل من الداشبورد
+    'indexnow_last'       => '',   // آخر إرسال (للعرض في الداشبورد)
     'warranty_details'    => '',   // Markdown اختياري تحت النطاق والاستثناءات في /warranty (جدول، خطوات طلب الضمان…)
     'warranty_faqs'       => [],   // [['q' => …, 'a' => …]] أسئلة شائعة في /warranty + FAQPage schema
 

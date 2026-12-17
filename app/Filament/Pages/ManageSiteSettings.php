@@ -73,6 +73,8 @@ class ManageSiteSettings extends Page implements HasForms
             'gtm_id' => 'seo',
             'meta_pixel_id' => 'seo',
             'custom_head' => 'seo',
+            'bing_site_verification' => 'seo',
+            'indexnow_enabled' => 'seo',
             'ac_calc_btu_per_m2' => 'calculator',
             'ac_calc_sizes' => 'calculator',
         ];
@@ -241,6 +243,19 @@ class ManageSiteSettings extends Page implements HasForms
                     Forms\Components\Textarea::make('custom_head')
                         ->label('كود إضافي للـ <head> (اختياري)')->rows(4)
                         ->helperText('كود يتحقن داخل <head>. للأدمن الموثوق فقط.'),
+                    Forms\Components\TextInput::make('bing_site_verification')
+                        ->label('Bing Webmaster — كود التحقق (اختياري)')->maxLength(100)
+                        ->regex('/^[A-Za-z0-9]*$/')
+                        ->helperText('قيمة content من وسم msvalidate.01 في Bing Webmaster Tools (الحروف والأرقام بس).'),
+                    Forms\Components\Toggle::make('indexnow_enabled')
+                        ->label('IndexNow مفعّل')->inline(false)
+                        ->helperText('أي صفحة منشورة تتضاف أو تتعدّل أو تتشال بتتبلّغ لـ Bing وباقي محركات IndexNow تلقائياً.'),
+                    Forms\Components\Placeholder::make('indexnow_info')
+                        ->label('IndexNow — المفتاح وآخر إرسال')
+                        ->content(fn () => \App\Support\IndexNow::key() === ''
+                            ? 'لسه مفيش مفتاح.'
+                            : 'ملف المفتاح: /' . \App\Support\IndexNow::key() . '.txt — آخر إرسال: ' . ((string) \App\Support\Settings::get('indexnow_last') ?: 'لسه مفيش'))
+                        ->columnSpanFull(),
                 ])->columns(2),
 
                 Forms\Components\Tabs\Tab::make('حاسبة التكييف')->schema([

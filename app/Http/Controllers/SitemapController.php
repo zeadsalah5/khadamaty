@@ -43,6 +43,26 @@ class SitemapController extends Controller
     // مدة كاش نتايج الاستعلامات (ثواني). SEO مش محتاج lastmod لحظي.
     protected int $ttl = 600;
 
+    /**
+     * كل روابط الصفحات اللي في السايت ماب (من غير الصور) — لـ IndexNow (khadamaty:indexnow-submit).
+     *
+     * @return array<int, string>
+     */
+    public function allUrls(): array
+    {
+        $xml = $this->buildPages() . $this->buildBrandServices() . $this->buildAreaServices();
+        foreach (array_keys($this->types()) as $type) {
+            $xml .= $this->buildType($type);
+        }
+
+        preg_match_all('#<loc>([^<]+)</loc>#', $xml, $m);
+
+        return array_values(array_unique(array_map(
+            fn ($u) => html_entity_decode($u, ENT_QUOTES | ENT_XML1, 'UTF-8'),
+            $m[1]
+        )));
+    }
+
     /** sitemap index — بيشاور بس على الساب-سايت مابس اللي فيها روابط فعلاً. */
     public function index(): Response
     {

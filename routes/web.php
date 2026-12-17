@@ -165,6 +165,8 @@ Route::middleware(SetCacheHeaders::class)->group(function () {
     Route::get('/robots.txt', RobotsController::class);
     Route::get('/llms.txt', \App\Http\Controllers\LlmsTxtController::class);
     Route::get('/llms-full.txt', [\App\Http\Controllers\LlmsTxtController::class, 'full']);
+    // ملف مفتاح IndexNow (المفتاح من الإعدادات: 32 حرف hex).
+    Route::get('/{key}.txt', \App\Http\Controllers\IndexNowKeyController::class)->where('key', '[a-f0-9]{32}');
 });
 
 /*

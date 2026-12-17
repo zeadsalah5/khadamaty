@@ -21,6 +21,7 @@ use App\Models\Service;
 use App\Models\Setting;
 use App\Models\Vendor;
 use App\Observers\ContentCacheObserver;
+use App\Observers\IndexNowObserver;
 use App\Payments\CashOnDelivery;
 use App\Payments\PaymentManager;
 use App\Payments\PaymobGateway;
@@ -65,6 +66,12 @@ class AppServiceProvider extends ServiceProvider
 
         foreach ($observed as $model) {
             $model::observe(ContentCacheObserver::class);
+        }
+
+        // IndexNow: أي صفحة منشورة اتضافت أو اتعدّلت أو اتشالت => نبلّغ Bing (لو مفعّل من الداشبورد).
+        foreach ([Service::class, Area::class, Brand::class, Post::class, \App\Models\Project::class,
+            AreaServicePage::class, BrandServicePage::class] as $model) {
+            $model::observe(IndexNowObserver::class);
         }
 
         // تطبيق إعدادات البريد (SMTP) المضبوطة من الداشبورد — لو مفعّلة.
