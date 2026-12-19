@@ -312,12 +312,24 @@
                 <div>
                     <h2 class="text-xl md:text-2xl font-extrabold mb-2">بنغطي منطقتك؟</h2>
                     <p class="text-muted leading-relaxed mb-4">بنخدم {{ site('areas_label') }} والمناطق المحيطة. مش لاقي منطقتك؟ كلّمنا ونشوفها.</p>
-                    @php $areaLinks = \App\Models\Area::query()->published()->pluck('slug', 'name_ar'); @endphp
+                    @php
+                        // اسم المنطقة => رابطها: صفحة (المنطقة × الخدمة دي) لو منشورة وكاملة (نفس شرط السايت ماب)،
+                        // وإلا صفحة المنطقة العامة.
+                        $areaLinks = \App\Models\Area::query()->published()->pluck('slug', 'name_ar')
+                            ->map(fn ($slug) => '/areas/' . $slug);
+                        $areaServicePaths = \App\Models\AreaServicePage::query()->published()
+                            ->where('service_id', $service->id)
+                            ->with('area')
+                            ->get()
+                            ->filter(fn ($p) => $p->hasCompleteContent() && $p->area && $p->area->is_published)
+                            ->mapWithKeys(fn ($p) => [$p->area->name_ar => '/areas/' . $p->area->slug . '/' . $service->slug]);
+                        $areaLinks = $service->is_published ? $areaLinks->merge($areaServicePaths) : $areaLinks;
+                    @endphp
                     <ul class="flex flex-wrap gap-2.5">
                         @foreach ($areas as $area)
                             <li>
                                 @if ($areaLinks->has($area))
-                                    <a href="{{ '/areas/' . $areaLinks->get($area) }}"
+                                    <a href="{{ $areaLinks->get($area) }}"
                                        class="inline-block bg-surface border border-line rounded-full px-4 py-2 text-sm font-medium hover:border-brand hover:text-brand transition-colors">{{ $area }}</a>
                                 @else
                                     <span class="inline-block bg-surface border border-line rounded-full px-4 py-2 text-sm font-medium">{{ $area }}</span>
