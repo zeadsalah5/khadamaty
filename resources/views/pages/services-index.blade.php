@@ -12,7 +12,8 @@
 @endif
 
 @section('content')
-    <x-page-hero :title="$title" :subtitle="$subtitle ?? null" :breadcrumbs="$breadcrumbs ?? []" />
+    <x-page-hero :title="$title" :subtitle="$subtitle ?? null" :breadcrumbs="$breadcrumbs ?? []" image="services" />
+    @php $featuredAreaOrder = array_column(\App\Models\Area::featuredList(), 'slug'); @endphp
 
     <section class="mx-auto max-w-6xl px-4 pb-6">
         @if ($services->isNotEmpty())
@@ -35,6 +36,16 @@
                         <h2 class="text-lg font-bold mb-2">{{ $service->name_ar }}</h2>
                         @if ($service->excerpt)
                             <p class="text-muted text-sm leading-relaxed mb-5 flex-1">{{ $service->excerpt }}</p>
+                        @endif
+                        {{-- لينكات سياقية: الخدمة دي في أهم المناطق (صفحات منطقة × خدمة المنشورة) --}}
+                        @php $serviceAreas = array_slice(\App\Support\AreaServiceIndex::forService($service->slug, $featuredAreaOrder), 0, 8); @endphp
+                        @if (! empty($serviceAreas))
+                            <p class="text-sm leading-relaxed mb-5">
+                                <span class="text-muted">متاحة في:</span>
+                                @foreach ($serviceAreas as $sa)
+                                    <a href="{{ $sa['url'] }}" class="text-ink hover:text-brand font-medium">{{ $sa['area_name'] }}</a>@if (! $loop->last)<span class="text-muted">، </span>@endif
+                                @endforeach
+                            </p>
                         @endif
                         <div class="flex items-center justify-between gap-3 mt-auto pt-1">
                             <a href="{{ '/services/' . $service->slug }}"

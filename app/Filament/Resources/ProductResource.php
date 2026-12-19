@@ -118,7 +118,7 @@ class ProductResource extends Resource
 
             Forms\Components\Section::make('SEO (اختياري)')->collapsed()->schema([
                 Forms\Components\TextInput::make('seo_title')->label('عنوان SEO')->maxLength(70),
-                Forms\Components\Textarea::make('seo_description')->label('وصف SEO')->rows(2)->maxLength(170),
+                \App\Filament\Support\SeoFields::description(),
             ])->columns(1),
 
             Forms\Components\Section::make('النشر')->schema([

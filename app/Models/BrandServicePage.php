@@ -6,6 +6,7 @@ use App\Models\Concerns\HasReviewWorkflow;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * صفحة (ماركة × خدمة) — المرحلة K1 (SEO عضوي).
@@ -21,13 +22,19 @@ class BrandServicePage extends Model
 
     protected $fillable = [
         'brand_id', 'service_id',
-        'h1', 'intro', 'common_faults', 'symptoms', 'steps',
+        'h1', 'image', 'image_alt', 'intro', 'common_faults', 'symptoms', 'steps',
         'price_note', 'duration_note', 'faqs',
         'seo_title', 'seo_description',
         'is_published', 'published_at',
         'content_status', 'reviewed_by', 'reviewed_at',
         'similarity_ack_by', 'similarity_ack_at', 'similarity_pct',
     ];
+
+    /** رابط صورة الصفحة (اختيارية) — null لو مفيش صورة مرفوعة. */
+    public function imageUrl(): ?string
+    {
+        return filled($this->image) ? Storage::disk('brand-services')->url($this->image) : null;
+    }
 
     protected $casts = [
         'is_published'      => 'boolean',

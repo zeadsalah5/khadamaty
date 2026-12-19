@@ -37,7 +37,7 @@ class PageResource extends Resource
             Forms\Components\MarkdownEditor::make('body')->label('المحتوى (Markdown)')
                 ->columnSpanFull()->disableToolbarButtons(['attachFiles']),
             Forms\Components\TextInput::make('seo_title')->label('عنوان SEO')->maxLength(70),
-            Forms\Components\Textarea::make('seo_description')->label('وصف SEO')->rows(2)->maxLength(170),
+            \App\Filament\Support\SeoFields::description(),
             Forms\Components\Toggle::make('show_in_footer')->label('يظهر في الفوتر')->default(true),
             Forms\Components\Toggle::make('is_published')->label('منشور')
                 ->helperText('غير المنشور بيرجّع 404 ومش بيظهر في الفوتر.'),

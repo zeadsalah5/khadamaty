@@ -46,6 +46,17 @@ class BrandServicePageResource extends Resource
                 ->description('الصفحة ماتتنشرش غير لما العنوان والمقدمة والأعطال والأعراض والخطوات والأسئلة يكونوا متملّيين.')
                 ->schema([
                     Forms\Components\TextInput::make('h1')->label('العنوان (H1)')->required()->maxLength(255)->columnSpanFull(),
+                    Forms\Components\FileUpload::make('image')
+                        ->label('صورة الصفحة (اختياري)')
+                        ->image()->disk('brand-services')->visibility('public')->maxSize(6144)
+                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                        ->saveUploadedFileUsing(fn ($file) => \App\Support\ImageUploads::storeWebp($file, 'brand-services'))
+                        ->imagePreviewHeight('120')
+                        ->helperText('بتظهر تحت العنوان بنسبة 16:9. لو فاضية مفيش صورة.')
+                        ->columnSpanFull(),
+                    Forms\Components\TextInput::make('image_alt')
+                        ->label('نص بديل للصورة')->maxLength(255)->columnSpanFull()
+                        ->helperText('وصف قصير للصورة. لو فاضي بيتحط عنوان الصفحة (H1).'),
                     Forms\Components\MarkdownEditor::make('intro')->label('المقدمة (أول فقرة)')
                         ->columnSpanFull()->disableToolbarButtons(['attachFiles']),
                 ]),
@@ -82,7 +93,7 @@ class BrandServicePageResource extends Resource
 
             Forms\Components\Section::make('SEO (اختياري)')->collapsed()->schema([
                 Forms\Components\TextInput::make('seo_title')->label('عنوان SEO')->maxLength(70),
-                Forms\Components\Textarea::make('seo_description')->label('وصف SEO')->rows(2)->maxLength(170),
+                \App\Filament\Support\SeoFields::description(),
             ])->columns(1),
 
             \App\Filament\Support\ReviewFields::section(),

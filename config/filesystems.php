@@ -152,6 +152,16 @@ return [
             'report' => false,
         ],
 
+        // صور صفحات (ماركة × خدمة) — public/images/brand-services (بتترفع من الداشبورد).
+        'brand-services' => [
+            'driver' => 'local',
+            'root' => public_path('images/brand-services'),
+            'url' => '/images/brand-services',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         // صور الصفحات الثابتة (مين إحنا، الأسعار، الأسئلة…) — public/images/pages، من «صور الصفحات» في الداشبورد.
         'pages' => [
             'driver' => 'local',

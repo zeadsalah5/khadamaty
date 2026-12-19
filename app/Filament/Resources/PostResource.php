@@ -103,11 +103,7 @@ class PostResource extends Resource
                         ->maxLength(70)
                         ->helperText('يُفضّل أقل من 60 حرف.'),
 
-                    Forms\Components\Textarea::make('seo_description')
-                        ->label('وصف SEO')
-                        ->rows(2)
-                        ->maxLength(170)
-                        ->helperText('يُفضّل 150–160 حرف.'),
+                    \App\Filament\Support\SeoFields::description(),
                 ])
                 ->columns(1),
 

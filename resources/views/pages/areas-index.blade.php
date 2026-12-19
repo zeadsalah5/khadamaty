@@ -26,6 +26,15 @@
                         @if ($area->excerpt)
                             <p class="text-muted text-sm leading-relaxed mb-5 flex-1">{{ $area->excerpt }}</p>
                         @endif
+                        {{-- لينكات سياقية: الخدمات المتاحة في المنطقة (صفحات منطقة × خدمة المنشورة) --}}
+                        @php $areaServices = \App\Support\AreaServiceIndex::forArea($area->slug); @endphp
+                        @if (! empty($areaServices))
+                            <ul class="flex flex-wrap gap-2 mb-5">
+                                @foreach ($areaServices as $as)
+                                    <li><a href="{{ $as['url'] }}" class="inline-block rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium hover:border-brand hover:text-brand transition-colors">{{ $as['service_name'] }}</a></li>
+                                @endforeach
+                            </ul>
+                        @endif
                         <div class="flex items-center justify-between gap-3 mt-auto pt-1">
                             <a href="{{ '/areas/' . $area->slug }}"
                                class="inline-flex items-center gap-1.5 text-brand font-bold text-sm hover:gap-2.5 transition-all">

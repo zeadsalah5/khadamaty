@@ -17,6 +17,8 @@ class ContentCache
         'areas.featured',
         'home.reviews',
         'footer.areas',
+        'footer.area_maintenance_paths',
+        'links.area_services',
         'schema.area_names',
         'menu.header',
         'menu.footer',

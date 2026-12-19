@@ -81,14 +81,14 @@
 
         <div>
             <h3 class="font-bold mb-4">مناطق الخدمة</h3>
-            {{-- أهم 8 مناطق (مميّزة من الداشبورد) + «كل المناطق» --}}
-            @php $footerAreas = \App\Models\Area::featuredList(); @endphp
+            {{-- أهم 8 مناطق (مميّزة من الداشبورد) => صفحة الصيانة في المنطقة لو موجودة، وإلا صفحة المنطقة + «كل مناطق الخدمة» --}}
+            @php $footerAreas = \App\Models\Area::footerLinks(); @endphp
             <ul class="space-y-2.5 text-sm text-white/70">
                 @if (! empty($footerAreas))
                     @foreach ($footerAreas as $area)
-                        <li><a href="{{ '/areas/' . $area['slug'] }}" class="hover:text-white">{{ $area['name'] }}</a></li>
+                        <li><a href="{{ $area['url'] }}" class="hover:text-white">{{ $area['name'] }}</a></li>
                     @endforeach
-                    <li><a href="{{ route('areas.index') }}" class="text-white/90 hover:text-white font-semibold">كل المناطق</a></li>
+                    <li><a href="{{ route('areas.index') }}" class="text-white/90 hover:text-white font-semibold">كل مناطق الخدمة</a></li>
                 @else
                     @foreach (array_slice(site('areas'), 0, 6) as $area)
                         <li>{{ $area }}</li>

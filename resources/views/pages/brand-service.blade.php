@@ -61,6 +61,11 @@
         </div>
     </header>
 
+    {{-- ============ صورة الصفحة (تتخفى لو مفيش صورة مرفوعة) — زي صورة الخدمة ============ --}}
+    @if ($page->imageUrl())
+        <x-cover-image :src="$page->imageUrl()" :alt="filled($page->image_alt) ? $page->image_alt : $title" :eager="true" />
+    @endif
+
     {{-- ============ المقدمة ============ --}}
     @if (filled($page->intro))
         <section class="mx-auto max-w-6xl px-4 pb-4">

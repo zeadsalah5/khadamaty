@@ -94,6 +94,32 @@ class Area extends Model
      *
      * @return array<int, array{name: string, slug: string}>
      */
+    /**
+     * رابط كل منطقة مميّزة في الفوتر: صفحة «صيانة التكييف في المنطقة» لو منشورة وكاملة
+     * (نفس شرط السايت ماب)، وإلا صفحة المنطقة العامة. بتتكاش وبتتمسح مع أي حفظ.
+     *
+     * @return array<int, array{name: string, slug: string, url: string}>
+     */
+    public static function footerLinks(string $serviceSlug = 'ac-maintenance'): array
+    {
+        $paths = \App\Support\ContentCache::remember('footer.area_maintenance_paths', function () use ($serviceSlug) {
+            $service = Service::query()->published()->where('slug', $serviceSlug)->first();
+            if (! $service) {
+                return [];
+            }
+
+            return AreaServicePage::query()->published()
+                ->where('service_id', $service->id)
+                ->with('area')
+                ->get()
+                ->filter(fn ($p) => $p->hasCompleteContent() && $p->area && $p->area->is_published)
+                ->mapWithKeys(fn ($p) => [$p->area->slug => '/areas/' . $p->area->slug . '/' . $service->slug])
+                ->all();
+        });
+
+        return array_map(fn ($a) => $a + ['url' => $paths[$a['slug']] ?? '/areas/' . $a['slug']], static::featuredList());
+    }
+
     public static function featuredList(int $limit = 8): array
     {
         return \App\Support\ContentCache::remember("areas.featured", function () use ($limit) {

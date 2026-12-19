@@ -9,7 +9,7 @@ use Filament\Forms\Contracts\HasForms;
 use Filament\Pages\Page;
 
 /**
- * «صور الصفحات»: صورة غلاف اختيارية لكل صفحة ثابتة (مالهاش شاشة في الداشبورد).
+ * «صور الصفحات»: صورة غلاف اختيارية لكل صفحة ثابتة (12 صفحة) (مالهاش شاشة في الداشبورد).
  * بتتخزّن في settings: page_image_{key} (اسم الملف في disk «pages») وpage_image_alt_{key}.
  * بتظهر تحت عنوان الصفحة عبر <x-page-image>. مفيش صورة = مفيش حاجة.
  */
@@ -20,6 +20,7 @@ class ManagePageImages extends Page implements HasForms
     /** مفتاح الإعداد => [اسم الصفحة، الرابط]. */
     public const PAGES = [
         'about'           => ['مين إحنا', '/about'],
+        'services'        => ['الخدمات', '/services'],
         'prices'          => ['الأسعار والباقات', '/prices'],
         'faq'             => ['الأسئلة الشائعة', '/faq'],
         'contact'         => ['اتصل بينا', '/contact'],

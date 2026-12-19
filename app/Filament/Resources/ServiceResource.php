@@ -133,7 +133,7 @@ class ServiceResource extends Resource
                     Forms\Components\TextInput::make('price_note')->label('ملاحظة السعر'),
                     Forms\Components\TextInput::make('duration_note')->label('ملاحظة المدة'),
                     Forms\Components\TextInput::make('seo_title')->label('عنوان SEO')->maxLength(70),
-                    Forms\Components\Textarea::make('seo_description')->label('وصف SEO')->rows(2)->maxLength(170),
+                    \App\Filament\Support\SeoFields::description(),
                 ])->columns(2),
 
             \App\Filament\Support\ReviewFields::section(),
