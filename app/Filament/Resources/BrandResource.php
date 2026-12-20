@@ -50,6 +50,16 @@ class BrandResource extends Resource
                         ->saveUploadedFileUsing(fn ($file) => ImageUploads::storeWebp($file, 'brands'))
                         ->helperText('بيتحوّل تلقائياً لـ WebP. سيبه فاضي لكارت نصّي.')
                         ->columnSpanFull(),
+                    Forms\Components\FileUpload::make('cover')->label('صورة الغلاف (اختياري)')
+                        ->image()->disk('brand-covers')->visibility('public')->maxSize(6144)
+                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                        ->saveUploadedFileUsing(fn ($file) => ImageUploads::storeWebp($file, 'brand-covers'))
+                        ->imagePreviewHeight('120')
+                        ->helperText('بتظهر أعلى صفحة الماركة وفي كارتها في /brands، وبتبقى صورة المشاركة (og:image) للصفحة. المقاس المفضّل 1200×675.')
+                        ->columnSpanFull(),
+                    Forms\Components\TextInput::make('cover_alt')->label('وصف الصورة (alt)')
+                        ->maxLength(255)->columnSpanFull()
+                        ->helperText('وصف قصير للصورة بالعربي. لو فاضي بيتحط عنوان الصفحة.'),
                 ])->columns(2),
 
             Forms\Components\Section::make('المحتوى المنظّم')

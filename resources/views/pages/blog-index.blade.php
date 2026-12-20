@@ -66,7 +66,7 @@
                             <a href="{{ route('blog.show', $post->slug) }}" class="block">
                                 <div class="aspect-video bg-surface overflow-hidden">
                                     @if (filled($post->cover))
-                                        <x-img :src="'images/blog/' . $post->cover" :alt="$post->title_ar"
+                                        <x-img :src="'images/blog/' . $post->cover" :alt="$post->coverAlt()"
                                                :width="640" :height="360"
                                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                                     @else

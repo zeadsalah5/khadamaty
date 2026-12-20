@@ -152,6 +152,16 @@ return [
             'report' => false,
         ],
 
+        // صور غلاف الماركات (أعلى صفحة الماركة + كارتها + og:image) — public/images/brand-covers.
+        'brand-covers' => [
+            'driver' => 'local',
+            'root' => public_path('images/brand-covers'),
+            'url' => '/images/brand-covers',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         // صور صفحات (ماركة × خدمة) — public/images/brand-services (بتترفع من الداشبورد).
         'brand-services' => [
             'driver' => 'local',

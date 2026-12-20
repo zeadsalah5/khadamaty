@@ -59,6 +59,8 @@ class BrandController extends PageController
             ->description($brand->seo_description ?: $brand->excerpt)
             ->canonical($path)
             ->ogType('website')
+            // صورة غلاف الماركة هي صورة المشاركة لو موجودة، وإلا الصورة العامة.
+            ->ogImage(filled($brand->cover) ? $brand->coverUrl() : null)
             ->robots($brand->hasCompleteContent() ? 'index,follow' : 'noindex,follow');
 
         $draft = $this->previewDraft($brand);

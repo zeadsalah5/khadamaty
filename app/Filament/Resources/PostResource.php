@@ -85,6 +85,11 @@ class PostResource extends Resource
                         ->maxSize(4096)
                         ->helperText('بتتحفظ في public/images/blog. المقاس المفضّل 1200×675.'),
 
+                    Forms\Components\TextInput::make('cover_alt')
+                        ->label('وصف الصورة (alt)')
+                        ->maxLength(255)
+                        ->helperText('وصف قصير لصورة الغلاف بالعربي. لو فاضي بيتحط عنوان المقال.'),
+
                     Forms\Components\Select::make('suitable_services')
                         ->label('خدمات مناسبة (روابط داخلية في المقال)')
                         ->multiple()

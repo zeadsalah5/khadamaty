@@ -107,7 +107,7 @@
     {{-- ============ صورة الغلاف ============ --}}
     @if (filled($post->cover))
         <figure class="mx-auto max-w-3xl px-4 mb-8">
-            <x-img :src="'images/blog/' . $post->cover" :alt="$post->title_ar"
+            <x-img :src="'images/blog/' . $post->cover" :alt="$post->coverAlt()"
                    :width="1200" :height="675" :lazy="false"
                    class="w-full rounded-2xl border border-line object-cover aspect-video" />
         </figure>
@@ -202,7 +202,7 @@
                         <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white hover:border-brand transition-colors">
                             <a href="{{ route('blog.show', $rel->slug) }}" class="block aspect-video bg-surface overflow-hidden">
                                 @if (filled($rel->cover))
-                                    <x-img :src="'images/blog/' . $rel->cover" :alt="$rel->title_ar" :width="480" :height="270"
+                                    <x-img :src="'images/blog/' . $rel->cover" :alt="$rel->coverAlt()" :width="480" :height="270"
                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                                 @else
                                     <div class="w-full h-full flex items-center justify-center text-muted" aria-hidden="true">

@@ -14,7 +14,7 @@ class Post extends Model
     use HasReviewWorkflow, Publishable;
 
     protected $fillable = [
-        'slug', 'title_ar', 'excerpt', 'body', 'cover', 'category_id', 'brand_id',
+        'slug', 'title_ar', 'excerpt', 'body', 'cover', 'cover_alt', 'category_id', 'brand_id',
         'suitable_services', 'seo_title', 'seo_description',
         'is_published', 'published_at',
         'content_status', 'reviewed_by', 'reviewed_at',
@@ -91,6 +91,12 @@ class Post extends Model
     }
 
     /** الحقول اللي بتتفحص للـ TODO وتدخل في حساب التشابه. */
+    /** النص البديل لصورة الغلاف: «وصف الصورة» من الداشبورد لو مكتوب، وإلا عنوان المقال. */
+    public function coverAlt(): string
+    {
+        return trim((string) $this->cover_alt) ?: (string) $this->title_ar;
+    }
+
     public function reviewableTextFields(): array
     {
         return ['title_ar', 'excerpt', 'body', 'seo_title', 'seo_description'];

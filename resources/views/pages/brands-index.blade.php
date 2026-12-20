@@ -21,7 +21,16 @@
             <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($brands as $brand)
                     <a href="{{ '/brands/' . $brand->slug }}"
-                       class="group flex flex-col rounded-2xl border border-line bg-white p-6 hover:border-brand hover:shadow-lg hover:shadow-brand/5 transition-all">
+                       class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white hover:border-brand hover:shadow-lg hover:shadow-brand/5 transition-all">
+                        {{-- صورة غلاف الماركة لو موجودة --}}
+                        @if ($brand->coverUrl())
+                            <div class="aspect-[16/10] overflow-hidden bg-surface">
+                                <img src="{{ $brand->coverUrl() }}" alt="{{ $brand->coverAlt() }}"
+                                     width="640" height="400" loading="lazy" decoding="async"
+                                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            </div>
+                        @endif
+                        <div class="flex flex-col flex-1 p-6">
                         <div class="flex items-center gap-4 mb-3">
                             {{-- مكان اللوجو: صورة لو موجودة، وإلا أول حرف --}}
                             <div class="shrink-0 w-14 h-14 rounded-xl bg-surface border border-line flex items-center justify-center overflow-hidden">
@@ -40,6 +49,7 @@
                             التفاصيل والأعطال الشائعة
                             <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
                         </span>
+                        </div>
                     </a>
                 @endforeach
             </div>

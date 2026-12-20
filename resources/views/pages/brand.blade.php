@@ -79,6 +79,11 @@
         </div>
     </header>
 
+    {{-- ============ صورة غلاف الماركة (تتخفى لو مفيش صورة) ============ --}}
+    @if ($brand->coverUrl())
+        <x-cover-image :src="$brand->coverUrl()" :alt="$brand->coverAlt(filled($brand->h1) ? $brand->h1 : null)" :eager="true" />
+    @endif
+
     {{-- ============ المقدمة ============ --}}
     @if (filled($brand->intro))
         <section class="mx-auto max-w-6xl px-4 pb-4">
