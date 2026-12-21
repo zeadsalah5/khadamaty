@@ -22,13 +22,24 @@ class User extends Authenticatable implements FilamentUser
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return true;
+        // «مسجّل العملاء» بيدخل لوحة /staff بس (سجل العملاء)، ومابيشوفش /admin خالص.
+        // الأدمن بيدخل الاتنين، والمحرّر /admin بس.
+        return match ($panel->getId()) {
+            'staff' => $this->isAdmin() || $this->isRecorder(),
+            default => ! $this->isRecorder(),
+        };
     }
 
     /** أدمن = كل الصلاحيات (الإعدادات والمستخدمين والـ redirects والميديا). */
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    /** مسجّل عملاء = لوحة /staff (سجل العملاء) بس. */
+    public function isRecorder(): bool
+    {
+        return $this->role === 'recorder';
     }
 
     /** محرر = المحتوى فقط. */

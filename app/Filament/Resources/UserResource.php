@@ -36,7 +36,11 @@ class UserResource extends Resource
             Forms\Components\TextInput::make('email')->label('البريد الإلكتروني')->email()->required()
                 ->unique(ignoreRecord: true)->maxLength(255),
             Forms\Components\Select::make('role')->label('الدور')
-                ->options(['admin' => 'أدمن (كل الصلاحيات)', 'editor' => 'محرر (المحتوى فقط)'])
+                ->options([
+                    'admin' => 'أدمن (كل الصلاحيات)',
+                    'editor' => 'محرر (المحتوى فقط)',
+                    'recorder' => 'مسجّل عملاء (سجل العملاء بس — من /staff)',
+                ])
                 ->default('editor')->required()->native(false),
             Forms\Components\TextInput::make('password')->label('كلمة السر')
                 ->password()->revealable()
@@ -54,7 +58,7 @@ class UserResource extends Resource
                 Tables\Columns\TextColumn::make('name')->label('الاسم')->searchable()->weight('bold'),
                 Tables\Columns\TextColumn::make('email')->label('البريد')->searchable()->copyable(),
                 Tables\Columns\TextColumn::make('role')->label('الدور')->badge()
-                    ->formatStateUsing(fn ($state) => $state === 'admin' ? 'أدمن' : 'محرر')
+                    ->formatStateUsing(fn ($state) => match ($state) { 'admin' => 'أدمن', 'recorder' => 'مسجّل عملاء', default => 'محرر' })
                     ->color(fn ($state) => $state === 'admin' ? 'danger' : 'gray'),
             ])
             ->defaultSort('name')
