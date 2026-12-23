@@ -1,4 +1,2 @@
-import axios from 'axios';
-window.axios = axios;
-
-window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+// axios اتشال من الباندل (مكانش مستخدم في أي مكان في الواجهة) — ~13KB مضغوط أقل في كل صفحة.
+// لو احتجته بعدين: import axios from 'axios'; window.axios = axios;

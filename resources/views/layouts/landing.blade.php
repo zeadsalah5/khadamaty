@@ -17,9 +17,7 @@
     {{-- نفس أكواد التتبع: تحويلات Google Ads للاتصال/الواتساب + GA4 + GTM --}}
     @include('layouts.partials.tracking-head')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+    @include('layouts.partials.fonts', ['weights' => [400, 600, 700, 800]])
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

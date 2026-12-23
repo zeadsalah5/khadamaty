@@ -22,15 +22,30 @@
 <meta name="msvalidate.01" content="{{ $bingVerify }}">
 @endif
 
+@if ($gtm !== '' || $ga4 !== '' || $adsId !== '')
+<script>
+    // تحميل سكربتات التتبع/الإعلانات بعد ما الصفحة تخلص (load) + لحظة فاضية، عشان ماتنافسش المحتوى
+    // على الشبكة والمعالج. الأحداث قبل كده بتتسجّل في dataLayer وبتتبعت أول ما السكربت يوصل.
+    window.khLoadLater = function (src) {
+        var go = function () {
+            var s = document.createElement('script'); s.async = true; s.src = src;
+            document.head.appendChild(s);
+        };
+        var idle = function () { ('requestIdleCallback' in window) ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1); };
+        if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
+    };
+</script>
+@endif
+
 @if ($gtm !== '')
 <!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ $gtm }}');</script>
+<script>(function(w,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});w.khLoadLater('https://www.googletagmanager.com/gtm.js?id='+i);})(window,'dataLayer','{{ $gtm }}');</script>
 <!-- End Google Tag Manager -->
 @endif
 
 @if ($ga4 !== '' || $adsId !== '')
-<script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga4 !== '' ? $ga4 : $adsId }}"></script>
 <script>
+    window.khLoadLater('https://www.googletagmanager.com/gtag/js?id={{ $ga4 !== '' ? $ga4 : $adsId }}');
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
