@@ -10,11 +10,11 @@ use Symfony\Component\Process\Process;
  * (~/khadamaty-backups) عشان ماتتحمّلش من الويب.
  *
  * - الداتابيز: mysqldump (أو نسخة ملف SQLite محلياً). بيانات الدخول بتتقرا من config ومابتتطبعش.
- * - الملفات: tar.gz لـ public_html من غير vendor وnode_modules وكاش الإطار والـ zips.
+ * - الملفات: zip لـ public_html (بـ ZipArchive) من غير vendor وnode_modules وكاش الإطار والـ zips.
  */
 class BackupSite extends Command
 {
-    protected $signature = 'khadamaty:backup {--db-only : الداتابيز بس} {--dir= : فولدر الحفظ}';
+    protected $signature = 'khadamaty:backup {--db-only : الداتابيز بس} {--files-only : الملفات بس} {--dir= : فولدر الحفظ} {--root= : فولدر الملفات (الافتراضي public_html)}';
 
     protected $description = 'نسخة احتياطية للداتابيز والملفات قبل الرفع';
 
@@ -27,12 +27,26 @@ class BackupSite extends Command
             return self::FAILURE;
         }
 
-        $stamp = now()->format('Ymd-His');
-        $ok = $this->backupDatabase($dir, $stamp);
+        // قفل: لو نسخة شغّالة (مثلاً cron اتكرر) بنخرج من غير ما نبدأ تانية.
+        $lock = fopen("{$dir}/.backup.lock", 'c');
+        if (! $lock || ! flock($lock, LOCK_EX | LOCK_NB)) {
+            $this->warn('فيه نسخة احتياطية شغّالة دلوقتي.');
 
+            return self::SUCCESS;
+        }
+
+        $stamp = now()->format('Ymd-His');
+        $ok = true;
+
+        if (! $this->option('files-only')) {
+            $ok = $this->backupDatabase($dir, $stamp);
+        }
         if (! $this->option('db-only')) {
             $ok = $this->backupFiles($dir, $stamp) && $ok;
         }
+
+        flock($lock, LOCK_UN);
+        fclose($lock);
 
         return $ok ? self::SUCCESS : self::FAILURE;
     }
@@ -91,21 +105,55 @@ class BackupSite extends Command
 
     protected function backupFiles(string $dir, string $stamp): bool
     {
-        $root = dirname(base_path()); // public_html
-        $target = "{$dir}/files-{$stamp}.tar.gz";
+        $root = rtrim($this->option('root') ?: dirname(base_path()), '/\\'); // public_html على السيرفر
+        $target = "{$dir}/files-{$stamp}.zip";
 
-        $tar = new Process(['tar', '-czf', $target,
-            '--exclude=./laravel/vendor', '--exclude=./laravel/node_modules',
-            '--exclude=./laravel/storage/framework', '--exclude=./laravel/storage/logs',
-            '--exclude=*.zip', '-C', $root, '.'], null, null, null, 1200);
-        $tar->run();
-
-        if (! $tar->isSuccessful()) {
-            @unlink($target);
-            $this->error('tar فشل: ' . trim(mb_substr($tar->getErrorOutput(), 0, 300)));
+        // ZipArchive (PHP نفسه) — السيرفر مفيهوش tar ولا proc_open.
+        if (! class_exists(\ZipArchive::class)) {
+            $this->error('ZipArchive مش متاح.');
 
             return false;
         }
+
+        $skip = ['laravel/vendor/', 'laravel/node_modules/', 'laravel/storage/framework/', 'laravel/storage/logs/'];
+        $zip = new \ZipArchive();
+        if ($zip->open($target, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            $this->error('مقدرتش أفتح ملف الـ zip.');
+
+            return false;
+        }
+
+        $count = 0;
+        $it = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::SELF_FIRST
+        );
+        foreach ($it as $file) {
+            $rel = str_replace('\\', '/', substr($file->getPathname(), strlen($root) + 1));
+            if ($file->isLink()) {
+                continue;
+            }
+            foreach ($skip as $s) {
+                if (str_starts_with($rel . '/', $s)) {
+                    continue 2;
+                }
+            }
+            if ($file->isDir()) {
+                $zip->addEmptyDir($rel);
+            } elseif (! str_ends_with(strtolower($rel), '.zip')) {
+                $zip->addFile($file->getPathname(), $rel);
+                $count++;
+            }
+        }
+
+        if (! $zip->close()) {
+            @unlink($target);
+            $this->error('فشل حفظ الـ zip.');
+
+            return false;
+        }
+
+        $this->line("عدد الملفات: {$count}");
 
         return $this->report('الملفات', $target);
     }
