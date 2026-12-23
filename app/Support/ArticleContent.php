@@ -48,6 +48,7 @@ class ArticleContent
         ]);
 
         [$html, $toc] = self::injectHeadingIds($html);
+        $html = self::enhanceImages($html);
 
         return new self($html, $toc, self::readingMinutes($html));
     }
@@ -76,6 +77,51 @@ class ArticleContent
         );
 
         return [$html, $toc];
+    }
+
+    /**
+     * صور المتن (Markdown): loading="lazy" + decoding="async" (دايماً تحت أول شاشة)،
+     * وwidth/height من الملف نفسه لو الصورة على الموقع — عشان مفيش layout shift.
+     */
+    protected static function enhanceImages(string $html): string
+    {
+        return preg_replace_callback('/<img\b([^>]*?)\s*\/?>/i', function (array $m) {
+            $attrs = $m[1];
+
+            if (! preg_match('/\sloading=/i', $attrs)) {
+                $attrs .= ' loading="lazy"';
+            }
+            if (! preg_match('/\sdecoding=/i', $attrs)) {
+                $attrs .= ' decoding="async"';
+            }
+            if (! preg_match('/\swidth=/i', $attrs) && preg_match('/\ssrc="([^"]+)"/i', $attrs, $src)
+                && ($size = self::localImageSize($src[1]))) {
+                $attrs .= ' width="'.$size[0].'" height="'.$size[1].'"';
+            }
+
+            return '<img'.$attrs.' />';
+        }, $html) ?? $html;
+    }
+
+    /** أبعاد صورة محلية (/images/...) من public — null لو مش محلية أو مش موجودة. */
+    protected static function localImageSize(string $src): ?array
+    {
+        static $cache = [];
+
+        $path = parse_url($src, PHP_URL_PATH) ?: '';
+        $host = parse_url($src, PHP_URL_HOST);
+        if (($host && $host !== parse_url((string) config('app.url'), PHP_URL_HOST)) || ! str_starts_with($path, '/images/')) {
+            return null;
+        }
+
+        if (! array_key_exists($path, $cache)) {
+            $file = public_path(ltrim(rawurldecode($path), '/'));
+            $info = (is_file($file) && str_starts_with(realpath($file) ?: '', realpath(public_path('images')) ?: '#'))
+                ? @getimagesize($file) : false;
+            $cache[$path] = $info ? [(int) $info[0], (int) $info[1]] : null;
+        }
+
+        return $cache[$path];
     }
 
     /** وقت القراءة بالدقايق (≈ 200 كلمة/دقيقة، الحد الأدنى دقيقة). */
