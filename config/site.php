@@ -350,12 +350,6 @@ return [
     // روابط السوشيال ميديا (اختياري) — [['label' => 'فيسبوك', 'url' => '...']]
     'social_links' => [],
 
-    // شريط الإعلان أعلى الموقع — متوقف افتراضياً (يتفعّل من الداشبورد).
-    'announcement_enabled'   => false,
-    'announcement_text'      => '',
-    'announcement_link'      => '#booking',
-    'announcement_link_label' => 'احجز دلوقتي',
-
     /*
     | قوالب أنواع الصفحات (بيتعدّلوا من الداشبورد — ManagePageTemplates).
     | المتغيّرات: {{brand}} اسم الماركة، {{service}} اسم الخدمة.

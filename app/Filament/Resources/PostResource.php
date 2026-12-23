@@ -83,7 +83,10 @@ class PostResource extends Resource
                         ->disk('blog')
                         ->visibility('public')
                         ->maxSize(4096)
-                        ->helperText('بتتحفظ في public/images/blog. المقاس المفضّل 1200×675.'),
+                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                        // بتتحوّل WebP (جودة 82، أقصى عرض 1600) زي باقي صور الداشبورد.
+                        ->saveUploadedFileUsing(fn ($file) => \App\Support\ImageUploads::storeWebp($file, 'blog'))
+                        ->helperText('بتتحوّل تلقائياً لـ WebP وبتتحفظ في public/images/blog. المقاس المفضّل 1200×675.'),
 
                     Forms\Components\TextInput::make('cover_alt')
                         ->label('وصف الصورة (alt)')

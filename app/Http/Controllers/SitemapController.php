@@ -160,6 +160,14 @@ class SitemapController extends Controller
             $urls[] = ['loc' => $base . '/warranty', 'lastmod' => $this->pagesLastmod()];
         }
 
+        // الصفحات من جدول الصفحات (/pages/{slug} زي الشروط والخصوصية): المنشورة بس.
+        foreach (\App\Models\Page::query()->published()->orderBy('slug')->get() as $page) {
+            $urls[] = [
+                'loc'     => $base . '/pages/' . $page->getRouteKey(),
+                'lastmod' => $this->iso($page->updated_at),
+            ];
+        }
+
         // /used — صفحة محتوى ثابتة قابلة للفهرسة (بتدخل لو فيه منتجات أصلاً في المتجر).
         if (Product::query()->published()->count() > 0) {
             $urls[] = [

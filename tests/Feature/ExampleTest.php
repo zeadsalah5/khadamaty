@@ -43,15 +43,6 @@ class ExampleTest extends TestCase
             ->assertSee($unique);
     }
 
-    public function test_announcement_bar_is_no_longer_rendered(): void
-    {
-        $unique = 'خصم-اختبار-' . uniqid();
-        Settings::set('announcement_enabled', true, 'home');
-        Settings::set('announcement_text', $unique, 'home');
-
-        $this->get('/')->assertOk()->assertDontSee($unique);
-    }
-
     public function test_missing_setting_falls_back_to_config(): void
     {
         // مفيش سجل phone في settings => بترجع قيمة config.

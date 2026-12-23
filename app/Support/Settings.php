@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Cache;
  *
  * الاستخدام:
  *   Settings::get('phone')                 // قيمة الداتابيز أو config('site.phone')
- *   Settings::get('announcement.enabled', false)
+ *   Settings::get('warranty_months', 6)
  *   Settings::set('phone', '0100...', 'company')
  *
  * كل القيم متخزّنة JSON. بتتحمّل مرة واحدة لكل ريكوست وتتكاش forever،

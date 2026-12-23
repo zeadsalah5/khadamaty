@@ -5,7 +5,7 @@ use App\Support\Settings;
 if (! function_exists('site')) {
     /**
      * قراءة إعداد من لوحة التحكم (جدول settings) مع fallback تلقائي لـ config/site.php.
-     * مثال: site('phone') أو site('announcement_enabled', false)
+     * مثال: site('phone') أو site('warranty_months', 6)
      */
     function site(string $key, mixed $default = null): mixed
     {

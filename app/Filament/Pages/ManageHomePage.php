@@ -49,10 +49,6 @@ class ManageHomePage extends Page implements HasForms
     protected function keyGroups(): array
     {
         return [
-            'announcement_enabled' => 'home',
-            'announcement_text' => 'home',
-            'announcement_link' => 'home',
-            'announcement_link_label' => 'home',
             'hero_slides' => 'home',
             'home_sections' => 'home',
             'how_steps' => 'home',
@@ -70,18 +66,6 @@ class ManageHomePage extends Page implements HasForms
     {
         return [
             Forms\Components\Tabs::make()->tabs([
-                // شريط الإعلان
-                Forms\Components\Tabs\Tab::make('شريط الإعلان')->schema([
-                    Forms\Components\Toggle::make('announcement_enabled')
-                        ->label('تفعيل شريط الإعلان'),
-                    Forms\Components\TextInput::make('announcement_text')
-                        ->label('نص الإعلان')->maxLength(255),
-                    Forms\Components\TextInput::make('announcement_link')
-                        ->label('رابط الإعلان (اختياري)')->maxLength(255),
-                    Forms\Components\TextInput::make('announcement_link_label')
-                        ->label('نص رابط الإعلان')->maxLength(100),
-                ]),
-
                 // سلايدر الهيرو
                 Forms\Components\Tabs\Tab::make('سلايدر الهيرو')->schema([
                     Forms\Components\Repeater::make('hero_slides')

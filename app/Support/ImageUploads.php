@@ -45,6 +45,34 @@ class ImageUploads
     }
 
     /**
+     * تحويل صورة موجودة على القرص لـ WebP (للصور القديمة اللي اترفعت قبل التحويل).
+     * بيكتب {نفس الاسم}.webp جنب الأصل ومابيمسحش الأصل. بيرجّع الاسم الجديد، أو null لو فشل.
+     */
+    public static function convertExistingToWebp(string $disk, string $path, int $maxWidth = 1600, int $quality = 82): ?string
+    {
+        $storage = Storage::disk($disk);
+        if (! $storage->exists($path)) {
+            return null;
+        }
+
+        try {
+            $manager = new ImageManager(new Driver());
+            $image = $manager->read($storage->path($path));
+
+            if ($image->width() > $maxWidth) {
+                $image->scaleDown(width: $maxWidth);
+            }
+
+            $name = preg_replace('/\.(jpe?g|png)$/i', '', $path) . '.webp';
+            $storage->put($name, (string) $image->toWebp($quality));
+
+            return $name;
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    /**
      * خلفية الهيرو full-bleed: بتولّد مقاسين WebP (1920 + 960) باسم أساس واحد
      * ({base}.webp و{base}-960.webp) عشان srcset/sizes، وبترجّع الاسم الأساس (1920).
      * حد العرض هنا 1920 (أعلى من الافتراضي) لأنها صورة بعرض الشاشة.
