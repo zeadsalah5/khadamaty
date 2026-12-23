@@ -24,16 +24,28 @@
 
 @if ($gtm !== '' || $ga4 !== '' || $adsId !== '')
 <script>
-    // تحميل سكربتات التتبع/الإعلانات بعد ما الصفحة تخلص (load) + لحظة فاضية، عشان ماتنافسش المحتوى
-    // على الشبكة والمعالج. الأحداث قبل كده بتتسجّل في dataLayer وبتتبعت أول ما السكربت يوصل.
-    window.khLoadLater = function (src) {
-        var go = function () {
-            var s = document.createElement('script'); s.async = true; s.src = src;
-            document.head.appendChild(s);
+    // تحميل سكربتات التتبع/الإعلانات عند أول تفاعل (لمس/ضغط/كيبورد/سكرول) أو بعد 1.5 ثانية — أيهما أسبق —
+    // عشان ماتنافسش أول رسم للصفحة. أي ضغطة (زي اتصال/واتساب) بتحمّل السكربت فوراً، والأحداث اللي
+    // قبلها متسجّلة في dataLayer وبتتبعت أول ما يوصل، فمفيش تحويل بيستنى load كامل.
+    (function () {
+        var queue = [], started = false;
+        var events = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+        var start = function () {
+            if (started) return;
+            started = true;
+            events.forEach(function (e) { window.removeEventListener(e, start, true); });
+            queue.forEach(function (src) {
+                var s = document.createElement('script'); s.async = true; s.src = src;
+                document.head.appendChild(s);
+            });
         };
-        var idle = function () { ('requestIdleCallback' in window) ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1); };
-        if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
-    };
+        events.forEach(function (e) { window.addEventListener(e, start, { capture: true, passive: true, once: true }); });
+        setTimeout(start, 1500);
+        window.khLoadLater = function (src) {
+            if (started) { var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); }
+            else queue.push(src);
+        };
+    })();
 </script>
 @endif
 
