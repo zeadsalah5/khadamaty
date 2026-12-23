@@ -33,15 +33,23 @@ class ExampleTest extends TestCase
 
     public function test_setting_change_reflects_on_home_immediately(): void
     {
-        $unique = 'عرض-اختبار-' . uniqid();
+        $unique = 'شعار-اختبار-' . uniqid();
 
-        // شريط الإعلان متوقف افتراضياً دلوقتي — نفعّله عشان النص يظهر.
-        Settings::set('announcement_enabled', true, 'home');
-        Settings::set('announcement_text', $unique, 'home');
+        // الشعار (tagline) بيظهر في الفوتر — تعديله من الإعدادات لازم يبان فوراً.
+        Settings::set('tagline', $unique, 'company');
 
         $this->get('/')
             ->assertStatus(200)
             ->assertSee($unique);
+    }
+
+    public function test_announcement_bar_is_no_longer_rendered(): void
+    {
+        $unique = 'خصم-اختبار-' . uniqid();
+        Settings::set('announcement_enabled', true, 'home');
+        Settings::set('announcement_text', $unique, 'home');
+
+        $this->get('/')->assertOk()->assertDontSee($unique);
     }
 
     public function test_missing_setting_falls_back_to_config(): void

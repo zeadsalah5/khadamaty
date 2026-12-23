@@ -56,16 +56,6 @@
         تخطّي للمحتوى
     </a>
 
-    {{-- شريط الإعلان (من لوحة التحكم) --}}
-    @if (site('announcement_enabled'))
-        <div class="bg-navy text-white text-center text-sm py-2 px-4">
-            <span class="font-semibold">{{ site('announcement_text') }}</span>
-            @if (filled(site('announcement_link')))
-                <a href="{{ site('announcement_link') }}" class="underline underline-offset-4 hover:text-accent transition-colors">{{ site('announcement_link_label') }}</a>
-            @endif
-        </div>
-    @endif
-
     <x-site.header :transparent="request()->routeIs('home')" />
 
     <main id="main" class="flex-1">

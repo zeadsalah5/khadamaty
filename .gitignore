@@ -36,3 +36,4 @@ Thumbs.db
 
 # ملفات بناء/رفع مؤقتة (مش مصدر)
 deploy/
+/backups/
