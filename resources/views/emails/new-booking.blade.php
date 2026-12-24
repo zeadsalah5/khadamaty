@@ -8,13 +8,16 @@
 <body style="margin:0;padding:24px;background:#f3f4f6;font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#1B2230;">
     <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
         <div style="background:#1B2230;color:#ffffff;padding:20px 24px;">
-            <h1 style="margin:0;font-size:18px;">حجز خدمة جديد 🛠️</h1>
-            <p style="margin:6px 0 0;font-size:13px;color:#cbd5e1;">{{ site('name') }} — طلب من فورم «احجز فني»</p>
+            <h1 style="margin:0;font-size:18px;">{{ $booking->isCorporate() ? 'طلب عقد شركة جديد 🏢' : 'حجز خدمة جديد 🛠️' }}</h1>
+            <p style="margin:6px 0 0;font-size:13px;color:#cbd5e1;">{{ site('name') }} — {{ $booking->isCorporate() ? 'طلب من صفحة عقود الشركات' : 'طلب من فورم «احجز فني»' }}</p>
         </div>
 
         <div style="padding:24px;">
             <table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px;">
                 <tr><td style="padding:5px 0;color:#6b7280;width:120px;">العميل</td><td style="padding:5px 0;font-weight:bold;">{{ $booking->name }}</td></tr>
+                @if ($booking->company)
+                    <tr><td style="padding:5px 0;color:#6b7280;">الشركة</td><td style="padding:5px 0;font-weight:bold;">{{ $booking->company }}{{ $booking->contact_role ? ' — ' . $booking->contact_role : '' }}</td></tr>
+                @endif
                 <tr><td style="padding:5px 0;color:#6b7280;">الموبايل</td><td style="padding:5px 0;font-weight:bold;" dir="ltr">
                     <a href="tel:{{ $booking->phone }}" style="color:#1B2230;text-decoration:none;">{{ $booking->phone }}</a>
                 </td></tr>
@@ -33,6 +36,9 @@
                 @if ($booking->devices_count)
                     <tr><td style="padding:5px 0;color:#6b7280;">عدد الأجهزة</td><td style="padding:5px 0;">{{ $booking->devices_count }}</td></tr>
                 @endif
+                @foreach (\App\Support\CorporateContracts::summaryLines($booking->estimate) as $line)
+                    <tr><td style="padding:5px 0;color:#6b7280;">{{ $line[0] }}</td><td style="padding:5px 0;">{{ $line[1] }}</td></tr>
+                @endforeach
                 @if ($booking->preferred_time)
                     <tr><td style="padding:5px 0;color:#6b7280;">الوقت المناسب</td><td style="padding:5px 0;">{{ $booking->preferred_time }}</td></tr>
                 @endif

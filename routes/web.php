@@ -56,6 +56,11 @@ Route::post('/booking', [BookingController::class, 'store'])
     ->middleware('throttle:6,1') // حماية من السبام: 6 محاولات في الدقيقة
     ->name('booking.store');
 
+// طلب عرض سعر عقد شركة (/corporate-ac-contracts#quote) — بيتسجل في الحجوزات بنوع corporate.
+Route::post('/corporate-ac-contracts/quote', [\App\Http\Controllers\CorporateQuoteController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('corporate.quote');
+
 // تتبّع ضغطات أزرار التواصل (اتصال/واتساب) — beacon خفيف، مستثنى من CSRF.
 Route::post('/t/click', \App\Http\Controllers\TrackClickController::class)
     ->middleware('throttle:60,1')
@@ -150,6 +155,7 @@ Route::middleware(SetCacheHeaders::class)->group(function () {
     Route::get('/ac-calculator', [SiteController::class, 'acCalculator'])->name('ac-calculator');
     Route::get('/reviews', [SiteController::class, 'reviews'])->name('reviews');
     Route::get('/warranty', [SiteController::class, 'warranty'])->name('warranty');
+    Route::get('/corporate-ac-contracts', [SiteController::class, 'corporate'])->name('corporate');
 });
 
 /*

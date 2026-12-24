@@ -6,8 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Booking extends Model
 {
+    public const KIND_HOME = 'home';
+
+    public const KIND_CORPORATE = 'corporate';
+
     protected $fillable = [
+        'kind',
         'name',
+        'company',
+        'contact_role',
         'phone',
         'area',
         'service',
@@ -20,5 +27,15 @@ class Booking extends Model
         'status',
         'admin_notes',
         'ip',
+        'estimate',
     ];
+
+    protected $casts = [
+        'estimate' => 'array',
+    ];
+
+    public function isCorporate(): bool
+    {
+        return $this->kind === self::KIND_CORPORATE;
+    }
 }

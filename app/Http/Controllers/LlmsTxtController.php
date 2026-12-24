@@ -102,6 +102,7 @@ class LlmsTxtController extends Controller
             $info[] = ['الضمان على الخدمة', '/warranty', site('warranty_scope')];
         }
         $info[] = ['حاسبة قدرة التكييف المناسب للغرفة', '/ac-calculator', 'أداة مجانية بتحسب القدرة بالحصان حسب مساحة الغرفة وارتفاع السقف والتعرّض للشمس.'];
+        $info[] = ['عقود صيانة تكييفات للشركات', '/corporate-ac-contracts', (string) site('corp_seo_description')];
         $info[] = ['شخّص عطل التكييف', '/diagnose', 'أداة بتساعدك تعرف سبب مشكلة التكييف (مابيبرّدش، بينقّط مياه، صوت عالي) قبل ما تكلّم فني.'];
         $this->section($L, 'الأسعار والضمان والأدوات', collect($info));
         $this->guidePrices($L, $full);

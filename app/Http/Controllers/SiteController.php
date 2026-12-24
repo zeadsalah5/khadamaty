@@ -178,6 +178,24 @@ class SiteController extends Controller
         ]);
     }
 
+    /**
+     * صفحة عقود الشركات — المحتوى والأسعار من «الإعدادات ← صفحة عقود الشركات».
+     * الحاسبة بتظهر بس لما يبقى فيه أسعار (CorporateContracts::ready())، وغير كده فورم طلب العرض بس.
+     */
+    public function corporate(): View
+    {
+        $this->seo()
+            ->title((string) site('corp_seo_title'))
+            ->description((string) site('corp_seo_description'))
+            ->canonical('/corporate-ac-contracts')
+            ->robots('index,follow');
+
+        return view('pages.corporate', [
+            'breadcrumbs' => $this->crumbs('عقود الشركات', '/corporate-ac-contracts'),
+            'calcReady'   => \App\Support\CorporateContracts::ready(),
+        ]);
+    }
+
     /** وصف صفحة الضمان: المدة من الإعدادات (warranty_months)، والباقي عام من غير وعود جديدة. */
     protected function warrantyDescription(): string
     {

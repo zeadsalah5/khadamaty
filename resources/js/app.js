@@ -252,6 +252,88 @@ function initAcCalculator() {
     });
 }
 
+/* ========== حاسبة عقود الشركات (/corporate-ac-contracts) — تقديرية ========== */
+// نفس معادلة App\Support\CorporateContracts::estimate (السيرفر بيعيد الحساب عند الإرسال).
+function initCorporateCalculator() {
+    const root = document.querySelector('[data-corp-calc]');
+    if (!root) return;
+
+    let cfg = {};
+    try { cfg = JSON.parse(root.dataset.corpConfig || '{}'); } catch (_) { cfg = {}; }
+    const types = Array.isArray(cfg.types) ? cfg.types : [];
+    const freqs = Array.isArray(cfg.freqs) ? cfg.freqs : [];
+    if (!types.length || !freqs.length) return;
+    const slas = Array.isArray(cfg.slas) ? cfg.slas : [];
+    const tiers = Array.isArray(cfg.tiers) ? cfg.tiers : [];
+    const vat = Number(cfg.vat) || 0;
+    const minUnits = Number(cfg.minUnits) || 0;
+    const maxPer = Number(cfg.maxPerType) || 2000;
+
+    const out = (k) => root.querySelector(`[data-corp-out="${k}"]`);
+    const money = (n) => Math.round(n).toLocaleString('ar-EG') + ' ج.م';
+    const quote = document.querySelector('[data-corp-quote]');
+    const sync = (k) => quote && quote.querySelector(`[data-corp-sync="${k}"]`);
+    const discountRow = root.querySelector('[data-corp-row="discount"]');
+    const minWarn = root.querySelector('[data-corp-min-warning]');
+    let tracked = false;
+
+    const checked = (sel) => {
+        const el = root.querySelector(sel + ':checked');
+        return el ? parseInt(el.value, 10) : -1;
+    };
+
+    function calc(fromUser) {
+        let perVisit = 0;
+        let units = 0;
+        types.forEach((t) => {
+            const input = root.querySelector(`[data-corp-unit="${t.key}"]`);
+            const n = Math.max(0, Math.min(maxPer, parseInt(input && input.value, 10) || 0));
+            perVisit += n * t.rate;
+            units += n;
+            const target = sync('unit-' + t.key);
+            if (target && fromUser) target.value = n > 0 ? n : '';
+        });
+
+        const fi = checked('[data-corp-freq]');
+        const si = checked('[data-corp-sla]');
+        const freq = freqs[fi] || freqs[0];
+        const sla = slas[si] || null;
+        if (fromUser) {
+            const f = sync('frequency'); if (f) f.value = String(freqs.indexOf(freq));
+            const s = sync('sla'); if (s) s.value = sla ? String(si) : '';
+        }
+
+        let discount = 0;
+        tiers.forEach((t) => { if (units >= t.min_units) discount = t.percent; });
+
+        const empty = units === 0;
+        const net = perVisit * freq.visits * (1 - discount / 100) * (1 + (sla ? sla.percent : 0) / 100);
+        const gross = net * (1 + vat / 100);
+
+        out('annual_total').textContent = empty ? '—' : money(gross);
+        out('per_visit').textContent = empty ? '—' : money(perVisit);
+        if (out('annual_net')) out('annual_net').textContent = empty ? '—' : money(net);
+        out('monthly').textContent = empty ? '—' : money(gross / 12);
+        out('monthly_per_unit').textContent = empty ? '—' : money(gross / 12 / units);
+        if (discountRow) {
+            discountRow.hidden = empty || discount <= 0;
+            out('discount').textContent = discount.toLocaleString('ar-EG') + '٪';
+        }
+        if (minWarn) minWarn.hidden = empty || !minUnits || units >= minUnits;
+
+        if (fromUser && !tracked && !empty) {
+            tracked = true;
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push({ event: 'b2b_calculator_used' });
+            if (typeof window.gtag === 'function') window.gtag('event', 'b2b_calculator_used');
+        }
+    }
+
+    root.addEventListener('input', () => calc(true));
+    root.addEventListener('change', () => calc(true));
+    calc(false);
+}
+
 /* ========== تتبّع ضغطات أزرار التواصل (اتصال / واتساب) ========== */
 function initContactClickTracking() {
     document.addEventListener('click', (e) => {
@@ -315,6 +397,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initMobileMenu();
     initTransparentHeader();
     initAcCalculator();
+    initCorporateCalculator();
     document.querySelectorAll('[data-hero-slider]').forEach(initHeroSlider);
     initServicePreselect();
     document.querySelectorAll('[data-diagnose]').forEach(initDiagnose);

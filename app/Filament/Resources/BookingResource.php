@@ -43,6 +43,10 @@ class BookingResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
+            Forms\Components\TextInput::make('company')->label('الشركة')->disabled()
+                ->visible(fn (?Booking $record) => $record?->isCorporate()),
+            Forms\Components\TextInput::make('contact_role')->label('وظيفة المسؤول')->disabled()
+                ->visible(fn (?Booking $record) => $record?->isCorporate()),
             Forms\Components\TextInput::make('name')->label('الاسم')->disabled(),
             Forms\Components\TextInput::make('phone')->label('التليفون')->disabled(),
             Forms\Components\TextInput::make('area')->label('المنطقة')->disabled(),
@@ -53,6 +57,10 @@ class BookingResource extends Resource
             Forms\Components\TextInput::make('devices_count')->label('عدد الأجهزة')->disabled(),
             Forms\Components\TextInput::make('preferred_time')->label('الوقت المفضّل')->disabled(),
             Forms\Components\Textarea::make('notes')->label('ملاحظات العميل')->disabled()->rows(2)->columnSpanFull(),
+            Forms\Components\Placeholder::make('estimate_summary')->label('تفاصيل طلب الشركة')->columnSpanFull()
+                ->visible(fn (?Booking $record) => $record?->isCorporate())
+                ->content(fn (?Booking $record) => collect(\App\Support\CorporateContracts::summaryLines($record?->estimate))
+                    ->map(fn ($l) => $l[0] . ': ' . $l[1])->implode(' — ') ?: '—'),
 
             Forms\Components\Select::make('status')->label('الحالة')
                 ->options(self::STATUSES)->required()->native(false),
@@ -66,7 +74,12 @@ class BookingResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('created_at')->label('التاريخ')->dateTime('Y-m-d H:i')->sortable(),
-                Tables\Columns\TextColumn::make('name')->label('الاسم')->searchable()->weight('bold'),
+                Tables\Columns\TextColumn::make('kind')->label('النوع')->badge()
+                    ->formatStateUsing(fn (?string $state) => $state === Booking::KIND_CORPORATE ? 'شركة' : 'فرد')
+                    ->color(fn (?string $state) => $state === Booking::KIND_CORPORATE ? 'warning' : 'gray')
+                    ->toggleable(),
+                Tables\Columns\TextColumn::make('name')->label('الاسم')->searchable()->weight('bold')
+                    ->description(fn (Booking $record) => $record->company),
                 Tables\Columns\TextColumn::make('phone')->label('التليفون')->searchable()->copyable(),
                 Tables\Columns\TextColumn::make('service')->label('الخدمة')->searchable(),
                 Tables\Columns\TextColumn::make('brand')->label('الماركة')->searchable()->placeholder('—')->toggleable(),
@@ -78,6 +91,8 @@ class BookingResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->filters([
                 Tables\Filters\SelectFilter::make('status')->label('الحالة')->options(self::STATUSES),
+                Tables\Filters\SelectFilter::make('kind')->label('النوع')
+                    ->options([Booking::KIND_HOME => 'فرد', Booking::KIND_CORPORATE => 'شركة']),
                 Tables\Filters\SelectFilter::make('service')->label('الخدمة')
                     ->options(fn () => Booking::query()->distinct()->pluck('service', 'service')->filter()->all()),
                 Tables\Filters\SelectFilter::make('brand')->label('الماركة')
@@ -98,7 +113,7 @@ class BookingResource extends Resource
     /** تصدير الحجوزات كـ CSV (بـ BOM عشان Excel يقرا العربي صح). */
     protected static function exportCsv(): StreamedResponse
     {
-        $headers = ['التاريخ', 'الاسم', 'التليفون', 'المنطقة', 'الخدمة', 'الماركة', 'الجهاز', 'عدد الأجهزة', 'الوقت المفضّل', 'الحالة', 'صفحة المصدر', 'ملاحظات العميل', 'ملاحظات داخلية'];
+        $headers = ['التاريخ', 'الاسم', 'التليفون', 'المنطقة', 'الخدمة', 'الماركة', 'الجهاز', 'عدد الأجهزة', 'الوقت المفضّل', 'الحالة', 'صفحة المصدر', 'ملاحظات العميل', 'ملاحظات داخلية', 'النوع', 'الشركة', 'وظيفة المسؤول', 'تفاصيل طلب الشركة'];
 
         return response()->streamDownload(function () use ($headers) {
             $out = fopen('php://output', 'w');
@@ -113,6 +128,9 @@ class BookingResource extends Resource
                         $b->devices_count, $b->preferred_time,
                         self::STATUSES[$b->status] ?? $b->status,
                         $b->source_url, $b->notes, $b->admin_notes,
+                        $b->isCorporate() ? 'شركة' : 'فرد', $b->company, $b->contact_role,
+                        collect(\App\Support\CorporateContracts::summaryLines($b->estimate))
+                            ->map(fn ($l) => $l[0] . ': ' . $l[1])->implode(' — '),
                     ]);
                 }
             });
