@@ -34,6 +34,7 @@ class MenuSeeder extends Seeder
             ['آراء العملاء', '/reviews'],
             ['اتصل بينا', '/contact'],
             ['اطلب خدمة', '/request-service'],
+            ['عقود الشركات', '/corporate-ac-contracts'],
         ];
 
         foreach (['header' => $header, 'footer' => $footer] as $location => $items) {

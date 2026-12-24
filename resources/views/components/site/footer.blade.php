@@ -56,6 +56,7 @@
                         ['label' => 'آراء العملاء', 'url' => route('reviews')],
                         ['label' => 'اتصل بينا', 'url' => route('contact')],
                         ['label' => 'اطلب خدمة', 'url' => route('request-service')],
+                        ['label' => 'عقود الشركات', 'url' => route('corporate')],
                     ];
                 }
                 $footerMenu = array_map(function ($i) {

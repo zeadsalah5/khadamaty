@@ -170,6 +170,29 @@ class CorporateContractsTest extends TestCase
         $this->assertSame('home', Booking::query()->latest('id')->value('kind'));
     }
 
+    public function test_footer_links_to_page_once(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        $footer = substr($html, strrpos($html, '<footer'));
+
+        $this->assertSame(1, substr_count($footer, '/corporate-ac-contracts"'));
+        $this->assertStringContainsString('عقود الشركات', $footer);
+    }
+
+    public function test_footer_migration_appends_link_without_duplicates(): void
+    {
+        $migration = require database_path('migrations/2026_12_25_000100_add_corporate_link_to_footer_menu.php');
+
+        \App\Models\MenuItem::query()->where('url', '/corporate-ac-contracts')->delete();
+        $before = \App\Models\MenuItem::query()->where('location', 'footer')->count();
+        $migration->up();
+        $migration->up();
+
+        $this->assertSame($before + 1, \App\Models\MenuItem::query()->where('location', 'footer')->count());
+        $last = \App\Models\MenuItem::query()->where('location', 'footer')->orderByDesc('sort')->first();
+        $this->assertSame('/corporate-ac-contracts', $last->url);
+    }
+
     public function test_page_is_in_sitemap_and_llms(): void
     {
         $this->get('/sitemap-pages.xml')->assertOk()->assertSee('/corporate-ac-contracts', false);
