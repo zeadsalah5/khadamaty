@@ -18,7 +18,9 @@
     $tiers     = CorporateContracts::discountTiers();
     $allTypes  = CorporateContracts::UNIT_TYPES;
     $errs      = $errors->getBag('corporate');
-    $wa        = filled(site('whatsapp')) ? 'https://wa.me/' . preg_replace('/\D+/', '', (string) site('whatsapp')) : null;
+    // نفس رقم الواتساب المنضّف اللي بيستخدمه باقي الموقع (الزرار العايم والفوتر).
+    $waNum     = \App\Support\Site::whatsappNumber();
+    $wa        = filled($waNum) ? 'https://wa.me/' . $waNum : null;
     $asList    = fn ($v) => collect((array) $v)->map(fn ($i) => is_array($i) ? ($i['text'] ?? '') : (string) $i)->map('trim')->filter()->values();
     $trust     = $asList(site('corp_trust'));
     $sectors   = $asList(site('corp_sectors'));

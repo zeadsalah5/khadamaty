@@ -58,6 +58,16 @@ class CorporateContractsTest extends TestCase
         $this->assertStringContainsString('index,follow', $html);
     }
 
+    public function test_whatsapp_button_uses_normalized_number(): void
+    {
+        Settings::set('whatsapp', '2001019760562', 'company');
+
+        $html = $this->get('/corporate-ac-contracts')->assertOk()->getContent();
+
+        $this->assertStringContainsString('https://wa.me/201019760562', $html);
+        $this->assertStringNotContainsString('wa.me/2001019760562', $html);
+    }
+
     public function test_calculator_appears_with_only_priced_types_and_sla_levels(): void
     {
         $this->setPrices();
