@@ -60,6 +60,12 @@ class ArticleLinks
         return ['url' => '/services/'.$service->slug, 'label' => $service->name_ar];
     }
 
+    /** الخدمة الأساسية للمقال (نفس اللي بيتبني عليها صندوق «محتاج …؟»). */
+    public static function primaryService(Post $post): ?Service
+    {
+        return self::service($post);
+    }
+
     protected static function service(Post $post): ?Service
     {
         $slugs = (array) ($post->suitable_services ?? []);

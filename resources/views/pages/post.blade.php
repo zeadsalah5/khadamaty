@@ -156,6 +156,13 @@
                 {!! $bodyHtml !!}
             </div>
 
+            {{-- خدمة قريبة لخدمة المقال الأساسية (تركيب ↔ فك وتركيب...) --}}
+            @php
+                $crossArea = \App\Models\Area::query()->published()->get(['id', 'slug', 'name_ar'])
+                    ->first(fn ($a) => str_contains($post->slug, $a->slug));
+            @endphp
+            <x-service-cross-link :service="\App\Support\ArticleLinks::primaryService($post)?->slug" :area="$crossArea" :brand="$post->brand" class="mt-10" />
+
             {{-- خدمات مناسبة (روابط داخلية) --}}
             @if ($services->isNotEmpty())
                 <div class="mt-10 rounded-2xl border border-line bg-surface p-6">

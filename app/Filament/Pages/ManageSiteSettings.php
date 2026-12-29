@@ -69,6 +69,7 @@ class ManageSiteSettings extends Page implements HasForms
             'hub_link_lead' => 'seo',
             'hub_link_text' => 'seo',
             'hub_link_url' => 'seo',
+            'service_cross_links' => 'seo',
             'ga4_id' => 'seo',
             'gtm_id' => 'seo',
             'meta_pixel_id' => 'seo',
@@ -224,6 +225,27 @@ class ManageSiteSettings extends Page implements HasForms
                     Forms\Components\TextInput::make('hub_link_url')
                         ->label('رابط الصفحة الأساسية')->maxLength(255)
                         ->helperText('رابط داخلي يبدأ بـ / ، مثال: /services/ac-maintenance'),
+                    Forms\Components\Repeater::make('service_cross_links')
+                        ->label('صناديق «خدمة قريبة» بين الخدمات')
+                        ->schema([
+                            Forms\Components\Select::make('from')->label('في صفحات خدمة')->required()
+                                ->options(fn () => \App\Models\Service::query()->orderBy('name_ar')->pluck('name_ar', 'slug')->all())
+                                ->searchable(),
+                            Forms\Components\Select::make('to')->label('يودّي على خدمة')->required()
+                                ->options(fn () => \App\Models\Service::query()->orderBy('name_ar')->pluck('name_ar', 'slug')->all())
+                                ->searchable(),
+                            Forms\Components\TextInput::make('lead')->label('السؤال')->maxLength(80)
+                                ->placeholder('بتعزّل وعندك تكييف قديم؟'),
+                            Forms\Components\TextInput::make('text')->label('نص الزرار')->required()->maxLength(60)
+                                ->placeholder('فك وتركيب تكييف'),
+                            Forms\Components\TextInput::make('sub')->label('سطر توضيح (اختياري)')->maxLength(160)
+                                ->columnSpanFull(),
+                        ])
+                        ->columns(2)->reorderable()->collapsible()
+                        ->itemLabel(fn (array $state): ?string => filled($state['text'] ?? null) ? ($state['from'] ?? '') . ' ← ' . $state['text'] : null)
+                        ->addActionLabel('إضافة صندوق')
+                        ->helperText('بيظهر في صفحة الخدمة الأولى وصفحات (المنطقة/الماركة × الخدمة) والمقالات بتاعتها، ولينكه بيروح لنفس المنطقة أو الماركة لو ليها صفحة للخدمة التانية.')
+                        ->columnSpanFull(),
                     Forms\Components\TextInput::make('ga4_id')
                         ->label('Google Analytics 4 (اختياري)')->maxLength(50)
                         ->helperText('مثال: G-XXXXXXX'),

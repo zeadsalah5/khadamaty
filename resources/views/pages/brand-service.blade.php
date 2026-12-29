@@ -166,6 +166,11 @@
         </section>
     @endif
 
+    {{-- ============ خدمة قريبة لنفس الماركة ============ --}}
+    <div class="mx-auto max-w-6xl px-4 pt-10">
+        <x-service-cross-link :service="$service->slug" :brand="$brand" class="max-w-3xl" />
+    </div>
+
     {{-- ============ الأسئلة الشائعة ============ --}}
     @if (! empty($page->faqs))
         <section class="mx-auto max-w-6xl px-4 py-12 md:py-16">

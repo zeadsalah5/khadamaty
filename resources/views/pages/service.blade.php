@@ -215,6 +215,11 @@
         </section>
     @endif
 
+    {{-- ============ خدمة قريبة (تركيب ↔ فك وتركيب...) ============ --}}
+    <div class="mx-auto max-w-6xl px-4 pt-10">
+        <x-service-cross-link :service="$service->slug" class="max-w-3xl" />
+    </div>
+
     {{-- ============ الأسئلة الشائعة ============ --}}
     @if (! empty($service->faqs))
         <section class="mx-auto max-w-6xl px-4 py-12 md:py-16">
