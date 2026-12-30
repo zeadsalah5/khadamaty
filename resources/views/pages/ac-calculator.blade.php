@@ -2,8 +2,17 @@
 
 {{-- حاسبة قدرة التكييف المناسب للغرفة — أداة تفاعلية (JS) + دليل. النتيجة تقديرية. --}}
 
+@php
+    // أسئلة إضافية من الإعدادات (ac_calc_faqs) — بتظهر تحت الحاسبة، وبتنضم لنفس FAQPage
+    // (بلوك FAQPage واحد للصفحة). لو فاضية الصفحة بتفضل زي ما هي بالظبط.
+    $panelFaqs = collect((array) site('ac_calc_faqs', []))
+        ->map(fn ($f) => ['q' => trim((string) ($f['question'] ?? '')), 'a' => trim((string) ($f['answer'] ?? ''))])
+        ->filter(fn ($f) => $f['q'] !== '' && $f['a'] !== '')
+        ->values()->all();
+@endphp
+
 @push('schema')
-    <x-schema.faq-page :items="$faqs" />
+    <x-schema.faq-page :items="array_merge($faqs, $panelFaqs)" />
 @endpush
 
 @section('content')
@@ -150,5 +159,23 @@
         </div>
     </div>
 </section>
+
+{{-- ============ أسئلة وأجوبة من الداشبورد (الإعدادات ← حاسبة التكييف) ============ --}}
+@if (! empty($panelFaqs))
+    <section class="mx-auto max-w-3xl px-4 py-14" aria-labelledby="ac-calc-faqs-title">
+        <h2 id="ac-calc-faqs-title" class="text-2xl md:text-3xl font-extrabold mb-6">أسئلة وأجوبة عن الحاسبة</h2>
+        <div class="space-y-3">
+            @foreach ($panelFaqs as $faq)
+                <details class="group rounded-xl border border-line bg-white p-5 open:border-brand/40" data-ac-calc-faq>
+                    <summary class="flex items-center justify-between cursor-pointer gap-4 font-bold text-lg">
+                        {{ $faq['q'] }}
+                        <svg class="faq-icon w-5 h-5 text-brand transition-transform shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </summary>
+                    <p class="text-muted leading-relaxed mt-3">{{ inline_md($faq['a']) }}</p>
+                </details>
+            @endforeach
+        </div>
+    </section>
+@endif
 
 @endsection

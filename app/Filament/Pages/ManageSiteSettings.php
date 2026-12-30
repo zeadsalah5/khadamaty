@@ -78,6 +78,10 @@ class ManageSiteSettings extends Page implements HasForms
             'indexnow_enabled' => 'seo',
             'ac_calc_btu_per_m2' => 'calculator',
             'ac_calc_sizes' => 'calculator',
+            'ac_calc_seo_description' => 'calculator',
+            'ac_calc_faqs' => 'calculator',
+            'footer_year' => 'company',
+            'footer_copyright' => 'company',
         ];
     }
 
@@ -137,6 +141,12 @@ class ManageSiteSettings extends Page implements HasForms
                         ->itemLabel(fn (array $state): ?string => $state['label'] ?? null)
                         ->addActionLabel('إضافة رابط')
                         ->default([]),
+                    Forms\Components\TextInput::make('footer_year')
+                        ->label('سنة حقوق النشر في الفوتر')->numeric()->integer()->minValue(1000)->maxValue(9999)
+                        ->helperText('4 أرقام. لو فاضية بيظهر رقم السنة الحالية تلقائياً.'),
+                    Forms\Components\TextInput::make('footer_copyright')
+                        ->label('نص حقوق النشر (بعد السنة)')->maxLength(150)
+                        ->helperText('مثال: خدماتي — جميع الحقوق محفوظة.'),
                 ])->columns(2),
 
                 Forms\Components\Tabs\Tab::make('بيانات النشاط (Schema)')->schema([
@@ -301,6 +311,22 @@ class ManageSiteSettings extends Page implements HasForms
                         ->itemLabel(fn (array $state): ?string => filled($state['hp'] ?? null) ? $state['hp'] . ' حصان' : null)
                         ->addActionLabel('إضافة قدرة')
                         ->helperText('بتترتّب تلقائياً من الأصغر للأكبر. لو القايمة فاضية بترجع للقيم الافتراضية (1.5 / 2.25 / 3 / 5 حصان).')
+                        ->columnSpanFull(),
+                    Forms\Components\Textarea::make('ac_calc_seo_description')
+                        ->label('وصف صفحة الحاسبة في جوجل')->rows(3)->maxLength(160)
+                        ->helperText('بيظهر في نتايج البحث وعند مشاركة /ac-calculator. لو فاضي بيرجع للوصف الأصلي.')
+                        ->columnSpanFull(),
+                    Forms\Components\Repeater::make('ac_calc_faqs')
+                        ->label('أسئلة وأجوبة تحت الحاسبة')
+                        ->schema([
+                            Forms\Components\TextInput::make('question')->label('السؤال')->required()->maxLength(200),
+                            Forms\Components\Textarea::make('answer')->label('الإجابة')->required()->rows(3)->maxLength(1000),
+                        ])
+                        ->reorderable()->collapsible()
+                        ->itemLabel(fn (array $state): ?string => $state['question'] ?? null)
+                        ->addActionLabel('إضافة سؤال')
+                        ->default([])
+                        ->helperText('بتظهر تحت الحاسبة وفي نتايج جوجل كأسئلة شائعة (FAQPage). لو فاضية مابيظهرش القسم.')
                         ->columnSpanFull(),
                 ])->columns(2),
 
