@@ -117,6 +117,22 @@ class SiteSearchTest extends TestCase
         $this->assertSame(['/services/gas', '/blog/mention'], $this->urls('شحن فريون'));
     }
 
+    public function test_main_entity_page_ranks_before_articles_about_it(): void
+    {
+        Brand::create(['slug' => 'samsung', 'name_ar' => 'سامسونج', 'h1' => 'تكييفات سامسونج: من أول فتحات الهوا لحد كود العطل', 'intro' => 'كلام عام', 'is_published' => true]);
+        $area = $this->area('nasr-city', 'مدينة نصر');
+        $service = $this->service('ac-maintenance', 'صيانة تكييف (دورية)');
+        AreaServicePage::create(['area_id' => $area->id, 'service_id' => $service->id, 'h1' => 'صيانة تكييف مدينة نصر', 'is_published' => true]);
+        foreach (['سامسونج', 'مدينة نصر', 'صيانة تكييف'] as $i => $name) {
+            Post::create(['slug' => "about-$i", 'title_ar' => "$name نصايح", 'excerpt' => "$name $name", 'body' => "$name $name $name", 'is_published' => true]);
+        }
+
+        $this->assertSame('/brands/samsung', $this->urls('سامسونج')[0]);
+        $this->assertSame('/areas/nasr-city', $this->urls('مدينة نصر')[0]);
+        $this->assertSame('/services/ac-maintenance', $this->urls('صيانة تكييف')[0]);
+        $this->assertSame('/areas/nasr-city/ac-maintenance', $this->urls('صيانة تكييف مدينة نصر')[0]);
+    }
+
     public function test_page_is_noindex_and_out_of_sitemap(): void
     {
         $this->service('gas', 'شحن فريون');

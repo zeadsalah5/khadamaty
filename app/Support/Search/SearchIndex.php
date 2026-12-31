@@ -74,6 +74,7 @@ class SearchIndex
                 'summary' => $doc['summary'],
                 'text'    => Str::limit(trim($doc['summary'] . ' ' . $doc['body']), self::TEXT_LIMIT, ''),
                 'ntitle'  => ArabicText::normalize($doc['title']),
+                'nterms'  => array_fill_keys(ArabicText::terms($doc['name']), true),
                 'tterms'  => array_fill_keys(ArabicText::terms($doc['title']), true),
             ];
         }
@@ -96,21 +97,21 @@ class SearchIndex
             if (! $visible($s)) continue;
             $docs[] = static::doc('service', $s->name_ar, '/services/' . $s->slug,
                 [$s->excerpt, $s->seo_description],
-                [$s->body, $s->symptoms, $s->steps, $s->includes, $s->cost_factors, $s->faqs]);
+                [$s->body, $s->symptoms, $s->steps, $s->includes, $s->cost_factors, $s->faqs], $s->name_ar);
         }
 
         foreach (Area::query()->published()->orderBy('id')->get() as $a) {
             if (! $visible($a)) continue;
             $docs[] = static::doc('area', $a->h1 ?: $a->name_ar, '/areas/' . $a->slug,
                 [$a->name_ar, $a->excerpt, $a->seo_description],
-                [$a->intro, $a->neighborhoods, $a->common_problems, $a->faqs]);
+                [$a->intro, $a->neighborhoods, $a->common_problems, $a->faqs], $a->name_ar);
         }
 
         foreach (Brand::query()->published()->orderBy('id')->get() as $b) {
             if (! $visible($b)) continue;
             $docs[] = static::doc('brand', $b->h1 ?: $b->name_ar, '/brands/' . $b->slug,
                 [$b->name_ar, $b->slug, $b->excerpt, $b->seo_description],
-                [$b->intro, $b->common_faults, $b->device_types, $b->maintenance_tips, $b->error_codes, $b->faqs]);
+                [$b->intro, $b->common_faults, $b->device_types, $b->maintenance_tips, $b->error_codes, $b->faqs], $b->name_ar);
         }
 
         foreach (Post::query()->published()->orderByDesc('published_at')->get() as $p) {
@@ -142,7 +143,7 @@ class SearchIndex
         return $docs;
     }
 
-    protected static function doc(string $type, ?string $title, string $url, array $summary, array $body): array
+    protected static function doc(string $type, ?string $title, string $url, array $summary, array $body, ?string $name = null): array
     {
         $flat = function (array $values): string {
             $parts = [];
@@ -158,6 +159,8 @@ class SearchIndex
         return [
             'type'    => $type,
             'title'   => trim((string) $title),
+            // اسم الخدمة/المنطقة/الماركة نفسها (من غير اللي بين قوسين) — لصفحتها الرئيسية بس.
+            'name'    => (string) preg_replace('/\([^)]*\)/u', ' ', (string) $name),
             'url'     => $url,
             'summary' => $flat($summary),
             'body'    => $flat($body),
@@ -252,6 +255,15 @@ class SearchIndex
             foreach ($expanded as $candidates) {
                 $inTitle = array_intersect_key($candidates, $docs[$doc]['tterms']);
                 $s += $inTitle ? 8 * max($inTitle) / $wanted : 0;
+            }
+
+            // الزائر كتب اسم الخدمة/المنطقة/الماركة كامل => صفحتها الرئيسية قبل المقالات عنها.
+            // الوزن بيقل لو الاستعلام فيه كلام تاني («صيانة تكييف مدينة نصر» مش «مدينة نصر»).
+            if ($names = $docs[$doc]['nterms']) {
+                $covered = array_filter($expanded, fn ($c) => array_intersect_key($c, $names) !== []);
+                if (array_diff_key($names, ...$covered) === []) {
+                    $s += 14 * (count($covered) / $wanted) ** 2;
+                }
             }
 
             $title = $docs[$doc]['ntitle'];
