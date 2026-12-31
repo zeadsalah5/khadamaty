@@ -82,6 +82,27 @@ class ManageSiteSettings extends Page implements HasForms
             'ac_calc_faqs' => 'calculator',
             'footer_year' => 'company',
             'footer_copyright' => 'company',
+            'search_label' => 'search',
+            'search_placeholder' => 'search',
+            'search_page_title' => 'search',
+            'search_prompt_text' => 'search',
+            'search_results_text' => 'search',
+            'search_all_label' => 'search',
+            'search_empty_title' => 'search',
+            'search_empty_text' => 'search',
+            'search_book_label' => 'search',
+            'search_whatsapp_label' => 'search',
+            'search_error_text' => 'search',
+            'search_popular_title' => 'search',
+            'search_popular' => 'search',
+            'search_type_service' => 'search',
+            'search_type_area' => 'search',
+            'search_type_brand' => 'search',
+            'search_type_post' => 'search',
+            'search_type_area_service' => 'search',
+            'search_type_brand_service' => 'search',
+            'search_type_page' => 'search',
+            'search_synonyms' => 'search',
         ];
     }
 
@@ -327,6 +348,65 @@ class ManageSiteSettings extends Page implements HasForms
                         ->addActionLabel('إضافة سؤال')
                         ->default([])
                         ->helperText('بتظهر تحت الحاسبة وفي نتايج جوجل كأسئلة شائعة (FAQPage). لو فاضية مابيظهرش القسم.')
+                        ->columnSpanFull(),
+                ])->columns(2),
+
+                Forms\Components\Tabs\Tab::make('البحث')->schema([
+                    Forms\Components\TextInput::make('search_label')
+                        ->label('اسم زرار البحث')->required()->maxLength(30),
+                    Forms\Components\TextInput::make('search_placeholder')
+                        ->label('النص جوه خانة البحث')->required()->maxLength(120),
+                    Forms\Components\TextInput::make('search_page_title')
+                        ->label('عنوان صفحة البحث')->required()->maxLength(120),
+                    Forms\Components\TextInput::make('search_prompt_text')
+                        ->label('النص قبل ما الزائر يكتب')->required()->maxLength(255),
+                    Forms\Components\TextInput::make('search_results_text')
+                        ->label('سطر عدد النتايج')->required()->maxLength(120)
+                        ->helperText(':count = العدد، :q = كلام الزائر.'),
+                    Forms\Components\TextInput::make('search_all_label')
+                        ->label('لينك كل النتايج')->required()->maxLength(40),
+                    Forms\Components\TextInput::make('search_empty_title')
+                        ->label('عنوان مفيش نتايج')->required()->maxLength(120)
+                        ->helperText(':q = كلام الزائر.'),
+                    Forms\Components\TextInput::make('search_empty_text')
+                        ->label('نص مفيش نتايج')->required()->maxLength(255),
+                    Forms\Components\TextInput::make('search_book_label')
+                        ->label('زرار الحجز')->required()->maxLength(40),
+                    Forms\Components\TextInput::make('search_whatsapp_label')
+                        ->label('زرار الواتساب')->required()->maxLength(40),
+                    Forms\Components\TextInput::make('search_error_text')
+                        ->label('نص تعطّل الاقتراحات')->required()->maxLength(255),
+                    Forms\Components\TextInput::make('search_popular_title')
+                        ->label('عنوان الكلمات المقترحة')->required()->maxLength(60),
+                    Forms\Components\TagsInput::make('search_popular')
+                        ->label('كلمات مقترحة')
+                        ->helperText('بتظهر كأزرار قبل ما الزائر يكتب. اكتب الكلمة ودوس Enter. لو فاضية القسم بيختفي.')
+                        ->columnSpanFull(),
+                    Forms\Components\Fieldset::make('اسم نوع النتيجة')->schema([
+                        Forms\Components\TextInput::make('search_type_service')
+                            ->label('الخدمات')->required()->maxLength(40),
+                        Forms\Components\TextInput::make('search_type_area')
+                            ->label('المناطق')->required()->maxLength(40),
+                        Forms\Components\TextInput::make('search_type_brand')
+                            ->label('الماركات')->required()->maxLength(40),
+                        Forms\Components\TextInput::make('search_type_post')
+                            ->label('المقالات')->required()->maxLength(40),
+                        Forms\Components\TextInput::make('search_type_area_service')
+                            ->label('منطقة × خدمة')->required()->maxLength(40),
+                        Forms\Components\TextInput::make('search_type_brand_service')
+                            ->label('ماركة × خدمة')->required()->maxLength(40),
+                        Forms\Components\TextInput::make('search_type_page')
+                            ->label('الصفحات الثابتة')->required()->maxLength(40),
+                    ])->columns(3),
+                    Forms\Components\Repeater::make('search_synonyms')
+                        ->label('كلمات بمعنى واحد')
+                        ->schema([
+                            Forms\Components\TextInput::make('words')->label('الكلمات (بينهم فاصلة)')->required()->maxLength(255),
+                        ])
+                        ->reorderable(false)
+                        ->defaultItems(0)
+                        ->addActionLabel('إضافة مجموعة')
+                        ->helperText('اللي يكتب أي كلمة في المجموعة يلاقي نتايج الباقي. كل كلمة لوحدها من غير مسافات.')
                         ->columnSpanFull(),
                 ])->columns(2),
 

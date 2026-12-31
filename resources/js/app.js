@@ -393,8 +393,105 @@ function initSubmitOnce() {
     window.addEventListener('pageshow', (e) => { if (e.persisted) reset(); });
 }
 
+/* ========== نافذة البحث: فتح/قفل + اقتراحات لحظية من /search/suggest ========== */
+function initSearch() {
+    const dialog = document.getElementById('site-search');
+    if (!dialog || typeof dialog.showModal !== 'function') return; // اللينك بيودّي على /search
+
+    const input = dialog.querySelector('input[name="q"]');
+    const list = dialog.querySelector('[data-search-results]');
+    const status = dialog.querySelector('[data-search-status]');
+    const popular = dialog.querySelector('[data-search-popular]');
+    const all = dialog.querySelector('[data-search-all]');
+    const cache = new Map();
+    let timer = null;
+    let request = null;
+
+    const open = () => {
+        if (dialog.open) return;
+        dialog.showModal();
+        input.focus();
+        input.select();
+    };
+
+    document.querySelectorAll('[data-search-open]').forEach((link) =>
+        link.addEventListener('click', (e) => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+            e.preventDefault();
+            open();
+        })
+    );
+    dialog.querySelector('[data-search-close]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+        if (e.target !== dialog) return; // padding النافذة نفسها مش خلفية
+        const r = dialog.getBoundingClientRect();
+        const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        if (!inside) dialog.close();
+    });
+
+    // textContent بس — مفيش HTML من السيرفر بيتحقن في الصفحة.
+    const render = (q, items, failed = false) => {
+        list.replaceChildren(...items.map((item) => {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = item.url;
+            a.className = 'flex items-baseline justify-between gap-4 rounded-lg px-2 py-3 text-ink hover:bg-surface hover:text-brand';
+            const title = document.createElement('span');
+            title.className = 'min-w-0 font-semibold';
+            title.textContent = item.title;
+            const type = document.createElement('span');
+            type.className = 'shrink-0 text-sm text-muted';
+            type.textContent = item.type;
+            a.append(title, type);
+            li.append(a);
+            return li;
+        }));
+        status.textContent = failed ? status.dataset.error
+            : (q && !items.length ? status.dataset.empty.replace(':q', () => q) : '');
+        if (popular) popular.hidden = items.length > 0;
+        all.hidden = !items.length;
+        all.href = `${dialog.querySelector('form').action}?q=${encodeURIComponent(q)}`;
+    };
+
+    const suggest = async () => {
+        const q = input.value.trim();
+        request?.abort();
+        if (q.length < 2) return render('', []);
+        if (cache.has(q)) return render(q, cache.get(q));
+
+        const current = (request = new AbortController());
+        try {
+            const res = await fetch(`${dialog.dataset.suggestUrl}?q=${encodeURIComponent(q)}`, {
+                headers: { Accept: 'application/json' }, signal: current.signal,
+            });
+            if (!res.ok) throw new Error(String(res.status));
+            const { items } = await res.json();
+            cache.set(q, items);
+            if (request === current) render(q, items);
+        } catch (e) {
+            if (e.name !== 'AbortError' && request === current) render(q, [], true);
+        }
+    };
+
+    input.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(suggest, 180);
+    });
+
+    // الأسهم بتتنقّل بين الخانة والاقتراحات.
+    dialog.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        const stops = [input, ...list.querySelectorAll('a')];
+        const i = stops.indexOf(document.activeElement);
+        if (i === -1 || stops.length === 1) return;
+        e.preventDefault();
+        stops[(i + (e.key === 'ArrowDown' ? 1 : -1) + stops.length) % stops.length].focus();
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initMobileMenu();
+    initSearch();
     initTransparentHeader();
     initAcCalculator();
     initCorporateCalculator();

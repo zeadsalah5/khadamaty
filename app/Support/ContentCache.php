@@ -28,6 +28,7 @@ class ContentCache
         'footer.pages',
         'redirects.map',
         'shop.has_published',
+        'search.index',
     ];
 
     /** مسح كل كاش المحتوى + الإعدادات (التعديل يظهر فوراً). */

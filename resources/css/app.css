@@ -460,7 +460,7 @@ details[open] .faq-icon {
 /* روابط القايمة كـ glass pills فوق الهيرو */
 .site-header--transparent:not(.is-solid) .hdr-link {
     color: #fff;
-    padding: 0.4rem 0.85rem;
+    padding: 0.4rem 0.6rem;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.18);
@@ -469,6 +469,17 @@ details[open] .faq-icon {
 .site-header--transparent:not(.is-solid) .hdr-link:hover {
     background: rgba(255, 255, 255, 0.2);
     color: #fff;
+}
+/* الـ pills أعرض من اللينكات العادية، فالمسافة بينها أقل عشان القايمة تفضل سطر واحد. */
+.site-header--transparent:not(.is-solid) .hdr-links { gap: 0.4rem; }
+/* لابتوب صغير/تابلت بالعرض: مفيش مكان للـ pills، فلينكات عادية. */
+@media (max-width: 1279px) {
+    .site-header--transparent:not(.is-solid) .hdr-link:not([aria-current="page"], :hover) {
+        background: none;
+        border-color: transparent;
+    }
+    .site-header--transparent:not(.is-solid) .hdr-link { padding-inline: 0.3rem; }
+    .site-header--transparent:not(.is-solid) .hdr-links { gap: 0; }
 }
 /* الصفحة الحالية = pill أبيض بنص كحلي */
 .site-header--transparent:not(.is-solid) .hdr-link[aria-current="page"] {
@@ -538,3 +549,33 @@ details[open] .faq-icon {
     100% { box-shadow: 0 0 0 0 rgba(229, 23, 31, 0); }
 }
 .lp-pulse { animation: lp-pulse 2s ease-out infinite; }
+
+/* ===================== البحث (نافذة الهيدر + /search) ===================== */
+/* الإطار الخارجي للفورم بيتلوّن بـ focus-within، فمش محتاجين إطار تاني جوه الخانة. */
+.search-input:focus-visible { outline: none; }
+.search-input::-webkit-search-cancel-button { cursor: pointer; }
+
+.search-hit mark {
+    background: var(--color-brand-50);
+    color: var(--color-ink);
+    border-radius: 0.25rem;
+    padding-inline: 0.15em;
+}
+
+.search-dialog {
+    width: min(42rem, 100vw - 2rem);
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: 1rem auto auto;
+    padding: 1.25rem;
+    border-radius: 1.25rem;
+    background: #fff;
+    color: var(--color-ink);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.search-dialog::backdrop { background: rgb(27 34 48 / 0.6); }
+@media (min-width: 768px) {
+    .search-dialog { margin-top: 5rem; max-height: calc(100dvh - 7rem); }
+}
+html:has(.search-dialog[open]) { overflow: hidden; }

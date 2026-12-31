@@ -26,6 +26,9 @@ use App\Payments\CashOnDelivery;
 use App\Payments\PaymentManager;
 use App\Payments\PaymobGateway;
 use App\Support\Seo;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -56,6 +59,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // البحث بعدّاد مستقل: throttle الرقمي (30,1) عدّاده مشترك بين كل الراوتس لنفس الـ IP،
+        // فالكتابة في البحث كانت هتستهلك محاولات فورم الحجز.
+        RateLimiter::for('search', fn (Request $r) => Limit::perMinute(30)->by('search|' . $r->ip()));
+        RateLimiter::for('search-suggest', fn (Request $r) => Limit::perMinute(90)->by('suggest|' . $r->ip()));
+
         // مسح كاش المحتوى/الإعدادات تلقائياً عند أي تعديل من الداشبورد.
         $observed = [
             Setting::class, Service::class, Area::class, Brand::class, BrandServicePage::class, AreaServicePage::class,

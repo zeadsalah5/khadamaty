@@ -60,6 +60,8 @@
 
     <x-site.footer />
 
+    <x-site.search-dialog />
+
     {{-- أزرار عائمة دائرية (احجز / اتصال / واتساب) --}}
     <div class="fixed z-40 bottom-5 start-4 md:bottom-6 md:start-6 flex flex-col gap-3">
         {{-- احجز فني --}}

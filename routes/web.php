@@ -56,6 +56,12 @@ Route::post('/booking', [BookingController::class, 'store'])
     ->middleware('throttle:6,1') // حماية من السبام: 6 محاولات في الدقيقة
     ->name('booking.store');
 
+// بحث الموقع — المنشور بس، noindex، وبرّه الـ sitemap. الاقتراحات اللحظية JSON.
+Route::get('/search', [\App\Http\Controllers\SearchController::class, 'index'])
+    ->middleware('throttle:search')->name('search');
+Route::get('/search/suggest', [\App\Http\Controllers\SearchController::class, 'suggest'])
+    ->middleware('throttle:search-suggest')->name('search.suggest');
+
 // طلب عرض سعر عقد شركة (/corporate-ac-contracts#quote) — بيتسجل في الحجوزات بنوع corporate.
 Route::post('/corporate-ac-contracts/quote', [\App\Http\Controllers\CorporateQuoteController::class, 'store'])
     ->middleware('throttle:6,1')

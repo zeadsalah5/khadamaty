@@ -550,4 +550,42 @@ return [
     */
     'ac_calc_seo_description' => 'أدخل أبعاد غرفتك ودرجة تعرّضها للشمس، واعرف قدرة التكييف المناسبة بالحصان تقريباً. أداة مجانية + دليل اختيار. النتيجة تقديرية وبتتأكد بالمعاينة.',
     'ac_calc_faqs'            => [],
+
+    /*
+    | بحث الموقع (/search وزرار البحث في الهيدر) — الإعدادات ← البحث.
+    | في النصوص: :q = كلام الزائر، و:count = عدد النتايج.
+    */
+    'search_label'          => 'بحث',
+    'search_placeholder'    => 'اكتب خدمة أو منطقة أو ماركة أو عطل',
+    'search_page_title'     => 'البحث في الموقع',
+    'search_prompt_text'    => 'اكتب اسم الخدمة أو المنطقة أو الماركة، أو وصف العطل اللي عندك.',
+    'search_results_text'   => 'عدد النتايج: :count — «:q»',
+    'search_all_label'      => 'كل النتايج',
+    'search_empty_title'    => 'مفيش نتايج لـ «:q»',
+    'search_empty_text'     => 'جرّب كلمة أقصر أو اسم الماركة أو المنطقة، أو ابعتلنا المشكلة وإحنا نساعدك.',
+    'search_book_label'     => 'احجز فني',
+    'search_whatsapp_label' => 'ابعت واتساب',
+    'search_error_text'     => 'الاقتراحات مش متاحة دلوقتي. دوس «بحث» وهتطلعلك النتايج.',
+    'search_popular_title'  => 'ممكن تدوّر على',
+    'search_popular'        => ['صيانة تكييف', 'غسيل تكييف', 'شحن فريون', 'تركيب تكييف'],
+    'search_type_service'       => 'خدمة',
+    'search_type_area'          => 'منطقة',
+    'search_type_brand'         => 'ماركة',
+    'search_type_post'          => 'مقال',
+    'search_type_area_service'  => 'خدمة في منطقة',
+    'search_type_brand_service' => 'خدمة لماركة',
+    'search_type_page'          => 'صفحة',
+    // كلمات بمعنى واحد: اللي يكتب أي كلمة منهم يلاقي الباقي.
+    'search_synonyms' => [
+        ['words' => 'تكييف، مكيف، تكيف'],
+        ['words' => 'فريون، غاز، freon'],
+        ['words' => 'تنضيف، تنظيف، غسيل'],
+        ['words' => 'تصليح، إصلاح، صيانة'],
+        ['words' => 'تسريب، تنقيط، بينقط'],
+        ['words' => 'سامسونج، samsung'],
+        ['words' => 'شارب، sharp'],
+        ['words' => 'كاريير، كارير، carrier'],
+        ['words' => 'جري، gree'],
+        ['words' => 'ميديا، midea'],
+    ],
 ];

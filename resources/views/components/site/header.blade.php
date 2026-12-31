@@ -79,9 +79,9 @@
         <x-logo :variant="$transparent ? 'auto' : 'dark'" />
 
         {{-- مجموعة ديسكتوب: روابط القايمة + الأزرار متجمّعة بنفس المحاذاة --}}
-        <div class="hidden lg:flex items-center gap-4 xl:gap-6">
+        <div class="hidden lg:flex items-center gap-3 xl:gap-6 whitespace-nowrap">
         {{-- روابط القايمة --}}
-        <ul class="flex items-center gap-4 xl:gap-5 text-sm font-semibold text-ink">
+        <ul class="hdr-links flex items-center gap-3 xl:gap-5 text-sm font-semibold text-ink whitespace-nowrap">
             @foreach ($nav as $item)
                 @php $isCurrent = rtrim(url()->current(), '/') === rtrim($item['url'], '/'); @endphp
                 <li><a href="{{ $item['url'] }}" @if ($isCurrent) aria-current="page" @endif
@@ -90,7 +90,12 @@
         </ul>
 
         {{-- أزرار — ديسكتوب --}}
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 xl:gap-3">
+            {{-- البحث: لينك لـ /search، والـ JS بيفتح نافذة البحث بداله --}}
+            <a href="{{ route('search') }}" data-search-open aria-label="{{ site('search_label') }}"
+               class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full hdr-ghost border border-line text-ink transition-colors hover:border-brand hover:text-brand">
+                <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            </a>
             @if ($hasShop)
                 {{-- المفضلة --}}
                 <a href="{{ route('wishlist.show') }}" aria-label="المفضلة{{ $wishlistCount ? ' (' . $wishlistCount . ')' : '' }}"
@@ -115,9 +120,9 @@
             @endif
             @if (\App\Support\Site::hasPhone())
             <a href="tel:{{ \App\Support\Site::phoneTel() ?? \App\Support\Site::phoneDisplay() }}"
-               class="inline-flex items-center gap-2 px-4 py-2 rounded-full hdr-ghost border border-line text-ink font-semibold text-sm hover:border-brand hover:text-brand transition-colors">
+               aria-label="اتصل بينا" class="inline-flex min-h-10 items-center gap-2 px-3 xl:px-4 py-2 rounded-full hdr-ghost border border-line text-ink font-semibold text-sm hover:border-brand hover:text-brand transition-colors">
                 <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.57 3.6a1 1 0 0 1-.25 1l-2.2 2.2Z"/></svg>
-                اتصل بينا
+                <span class="hidden xl:inline">اتصل بينا</span>
             </a>
             @endif
             <a href="{{ $bookUrl }}"
@@ -129,6 +134,11 @@
 
         {{-- أيقونات السلة/المفضلة + زر القايمة — موبايل --}}
         <div class="flex items-center gap-2 lg:hidden">
+            {{-- البحث: لينك لـ /search، والـ JS بيفتح نافذة البحث بداله --}}
+            <a href="{{ route('search') }}" data-search-open aria-label="{{ site('search_label') }}"
+               class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg hdr-ghost border border-line text-ink transition-colors hover:border-brand hover:text-brand">
+                <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            </a>
             @if ($hasShop)
                 <a href="{{ route('wishlist.show') }}" aria-label="المفضلة{{ $wishlistCount ? ' (' . $wishlistCount . ')' : '' }}"
                    class="relative inline-flex h-10 w-10 items-center justify-center rounded-lg hdr-ghost border border-line text-ink">
