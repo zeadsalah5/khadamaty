@@ -52,8 +52,10 @@ Route::get('/', function () {
     return view('home');
 })->name('home');
 
+// مهم: throttle بالأرقام بس (6,1) عدّاده واحد لكل الراوتس لنفس الـ IP، فضغطات الاتصال كانت بتقفل
+// فورم الحجز. الجزء التالت (اسم الراوت) بيدّي كل راوت عدّاد لوحده — لازم يتكتب مع أي throttle جديد.
 Route::post('/booking', [BookingController::class, 'store'])
-    ->middleware('throttle:6,1') // حماية من السبام: 6 محاولات في الدقيقة
+    ->middleware('throttle:6,1,booking.store|') // حماية من السبام: 6 محاولات في الدقيقة
     ->name('booking.store');
 
 // بحث الموقع — المنشور بس، noindex، وبرّه الـ sitemap. الاقتراحات اللحظية JSON.
@@ -64,12 +66,12 @@ Route::get('/search/suggest', [\App\Http\Controllers\SearchController::class, 's
 
 // طلب عرض سعر عقد شركة (/corporate-ac-contracts#quote) — بيتسجل في الحجوزات بنوع corporate.
 Route::post('/corporate-ac-contracts/quote', [\App\Http\Controllers\CorporateQuoteController::class, 'store'])
-    ->middleware('throttle:6,1')
+    ->middleware('throttle:6,1,corporate.quote|')
     ->name('corporate.quote');
 
 // تتبّع ضغطات أزرار التواصل (اتصال/واتساب) — beacon خفيف، مستثنى من CSRF.
 Route::post('/t/click', \App\Http\Controllers\TrackClickController::class)
-    ->middleware('throttle:60,1')
+    ->middleware('throttle:60,1,track.click|')
     ->name('track.click');
 
 /*
@@ -80,12 +82,12 @@ Route::post('/t/click', \App\Http\Controllers\TrackClickController::class)
 | وكلها noindex. throttle على الإضافة والـ checkout والتتبّع.
 */
 Route::get('/cart', [CartController::class, 'show'])->name('cart.show');
-Route::post('/cart/add', [CartController::class, 'add'])->middleware('throttle:30,1')->name('cart.add');
-Route::post('/cart/update', [CartController::class, 'update'])->middleware('throttle:30,1')->name('cart.update');
-Route::post('/cart/remove', [CartController::class, 'remove'])->middleware('throttle:30,1')->name('cart.remove');
+Route::post('/cart/add', [CartController::class, 'add'])->middleware('throttle:30,1,cart.add|')->name('cart.add');
+Route::post('/cart/update', [CartController::class, 'update'])->middleware('throttle:30,1,cart.update|')->name('cart.update');
+Route::post('/cart/remove', [CartController::class, 'remove'])->middleware('throttle:30,1,cart.remove|')->name('cart.remove');
 
 Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
-Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1,checkout.store|')->name('checkout.store');
 
 Route::get('/order/confirmation', [OrderController::class, 'confirmation'])->name('order.confirmation');
 
@@ -95,9 +97,9 @@ Route::get('/order/confirmation', [OrderController::class, 'confirmation'])->nam
 // - retry: إعادة محاولة الدفع للطلب اللي في السيشن.
 Route::post('/payments/{gateway}/webhook', [PaymentWebhookController::class, 'webhook'])->name('payment.webhook');
 Route::get('/payments/return', [PaymentWebhookController::class, 'return'])->name('payment.return');
-Route::get('/payments/retry/{order}', [CheckoutController::class, 'retry'])->middleware('throttle:10,1')->name('payment.retry');
+Route::get('/payments/retry/{order}', [CheckoutController::class, 'retry'])->middleware('throttle:10,1,payment.retry|')->name('payment.retry');
 Route::get('/track', [OrderController::class, 'trackForm'])->name('order.track');
-Route::post('/track', [OrderController::class, 'track'])->middleware('throttle:15,1')->name('order.track.post');
+Route::post('/track', [OrderController::class, 'track'])->middleware('throttle:15,1,order.track.post|')->name('order.track.post');
 
 /*
 |--------------------------------------------------------------------------
@@ -110,9 +112,9 @@ Route::post('/track', [OrderController::class, 'track'])->middleware('throttle:1
 // دخول/تسجيل/خروج — للضيوف بس (المسجّل بيتحوّل لطلباته).
 Route::middleware('guest:customer')->group(function () {
     Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [CustomerAuthController::class, 'login'])->middleware('throttle:10,1')->name('login.post');
+    Route::post('/login', [CustomerAuthController::class, 'login'])->middleware('throttle:10,1,login.post|')->name('login.post');
     Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:6,1')->name('register.post');
+    Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:6,1,register.post|')->name('register.post');
 });
 Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
 
@@ -124,14 +126,14 @@ Route::middleware('auth:customer')->prefix('account')->name('account.')->group(f
 
 // المفضلة — تشتغل للضيف والمسجّل.
 Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.show');
-Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->middleware('throttle:30,1')->name('wishlist.toggle');
-Route::post('/wishlist/remove', [WishlistController::class, 'remove'])->middleware('throttle:30,1')->name('wishlist.remove');
+Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->middleware('throttle:30,1,wishlist.toggle|')->name('wishlist.toggle');
+Route::post('/wishlist/remove', [WishlistController::class, 'remove'])->middleware('throttle:30,1,wishlist.remove|')->name('wishlist.remove');
 
 // المقارنة — session، لحد 3 من نفس القسم.
 Route::get('/compare', [CompareController::class, 'index'])->name('compare.show');
-Route::post('/compare/add', [CompareController::class, 'add'])->middleware('throttle:30,1')->name('compare.add');
-Route::post('/compare/remove', [CompareController::class, 'remove'])->middleware('throttle:30,1')->name('compare.remove');
-Route::post('/compare/clear', [CompareController::class, 'clear'])->middleware('throttle:30,1')->name('compare.clear');
+Route::post('/compare/add', [CompareController::class, 'add'])->middleware('throttle:30,1,compare.add|')->name('compare.add');
+Route::post('/compare/remove', [CompareController::class, 'remove'])->middleware('throttle:30,1,compare.remove|')->name('compare.remove');
+Route::post('/compare/clear', [CompareController::class, 'clear'])->middleware('throttle:30,1,compare.clear|')->name('compare.clear');
 
 // صفحات الإعلانات (Google Ads) — noindex وبرّه الـ sitemap. الصفحات المتاحة في config/landing.php.
 Route::get('/lp/{page}', [\App\Http\Controllers\LandingController::class, 'show'])
@@ -139,12 +141,12 @@ Route::get('/lp/{page}', [\App\Http\Controllers\LandingController::class, 'show'
 
 // تقييم للشركة من فورم /reviews — بيتحفظ pending لحد الاعتماد من الداشبورد.
 Route::post('/reviews', [\App\Http\Controllers\ReviewController::class, 'store'])
-    ->middleware('throttle:5,10') // 5 محاولات كل 10 دقايق من نفس الـ IP (شاملة محاولات الأخطاء)
+    ->middleware('throttle:5,10,reviews.store|') // 5 محاولات كل 10 دقايق من نفس الـ IP (شاملة محاولات الأخطاء)
     ->name('reviews.store');
 
 // تقييم منتج — للمسجّلين المؤهّلين بس.
 Route::post('/products/{product}/reviews', [ProductReviewController::class, 'store'])
-    ->middleware('auth:customer', 'throttle:10,1')->name('product.review.store');
+    ->middleware('auth:customer', 'throttle:10,1,product.review.store|')->name('product.review.store');
 
 /*
 |--------------------------------------------------------------------------
