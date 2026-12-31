@@ -120,4 +120,33 @@ class VisitClassifierTest extends TestCase
 
         $this->assertSame('internal', $r['source_type']);
     }
+
+    /** «cool-fix.com» جواها «x.com» كجزء من الاسم — لازم تتحسب referral مش Twitter. */
+    #[DataProvider('lookalikeHosts')]
+    public function test_lookalike_domains_are_referral_not_social_or_search(string $referer, string $host): void
+    {
+        $r = VisitClassifier::classify(self::CHROME, $referer, 'example.com');
+
+        $this->assertSame('referral', $r['source_type']);
+        $this->assertSame($host, $r['source_name']);
+    }
+
+    public static function lookalikeHosts(): array
+    {
+        return [
+            'x.com inside name'   => ['https://cool-fix.com/services/', 'cool-fix.com'],
+            'you.com inside name' => ['https://thank-you.com/', 'thank-you.com'],
+            'x.ai inside name'    => ['https://fix.ai/blog', 'fix.ai'],
+            't.co inside name'    => ['https://art.co/', 'art.co'],
+        ];
+    }
+
+    public function test_real_social_and_search_subdomains_still_match(): void
+    {
+        $this->assertSame('Twitter / X', VisitClassifier::classify(self::CHROME, 'https://x.com/someone', 'example.com')['source_name']);
+        $this->assertSame('Twitter / X', VisitClassifier::classify(self::CHROME, 'https://t.co/abc', 'example.com')['source_name']);
+        $this->assertSame('Facebook', VisitClassifier::classify(self::CHROME, 'https://l.facebook.com/l.php', 'example.com')['source_name']);
+        $this->assertSame('Google', VisitClassifier::classify(self::CHROME, 'https://www.google.com.eg/', 'example.com')['source_name']);
+        $this->assertSame('Pinterest', VisitClassifier::classify(self::CHROME, 'https://pinterest.co.uk/pin/1', 'example.com')['source_name']);
+    }
 }

@@ -281,23 +281,51 @@ class VisitClassifier
         }
 
         foreach (self::AI_HOSTS as $needle => $name) {
-            if (str_contains($refHost, $needle)) {
+            if (self::hostMatches($refHost, $needle)) {
                 return ['ai', $name];
             }
         }
         foreach (self::SEARCH_HOSTS as $needle => $name) {
-            if (str_contains($refHost, $needle)) {
+            if (self::hostMatches($refHost, $needle)) {
                 return ['search', $name];
             }
         }
         foreach (self::SOCIAL_HOSTS as $needle => $name) {
-            if (str_contains($refHost, $needle)) {
+            if (self::hostMatches($refHost, $needle)) {
                 return ['social', $name];
             }
         }
 
         // موقع تاني عامل لينك/منشن.
         return ['referral', $refHost];
+    }
+
+    /**
+     * هل الـ host ده هو النطاق المطلوب أو نطاق فرعي منه؟
+     * المقارنة على حدود النقط عشان «cool-fix.com» ماتتحسبش «x.com»،
+     * و«notyou.com» ماتتحسبش «you.com».
+     * النمط اللي بينتهي بنقطة («google.») = اسم النطاق بأي امتداد (google.com، google.com.eg).
+     */
+    public static function hostMatches(string $host, string $needle): bool
+    {
+        $host = strtolower($host);
+        $needle = strtolower($needle);
+
+        if (str_ends_with($needle, '.')) {
+            return str_starts_with($host, $needle) || str_contains($host, '.' . $needle);
+        }
+
+        return $host === $needle || str_ends_with($host, '.' . $needle);
+    }
+
+    /**
+     * يعيد حساب نوع المصدر واسمه من الـ referer host بس (لتصحيح زيارات قديمة).
+     *
+     * @return array{0:string,1:?string}
+     */
+    public static function sourceForHost(?string $refHost, ?string $selfHost = null): array
+    {
+        return self::detectSource($refHost, $selfHost, false, false, null);
     }
 
     /** يطلّع الـ host من رابط الـ referer (lowercase، من غير www). */
