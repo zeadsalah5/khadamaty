@@ -44,7 +44,13 @@
 <x-breadcrumbs :items="$breadcrumbs" />
 
 {{-- ============ الافتتاحية ============ --}}
-<header class="mx-auto max-w-5xl px-4 pt-6 pb-10">
+@php
+    // صورة الغلاف (corp_cover) — بتظهر بس لو اترفعت؛ الـ alt من corp_cover_alt وإلا العنوان.
+    $corpCover = filled(site('corp_cover')) ? \Illuminate\Support\Facades\Storage::disk('corporate')->url(site('corp_cover')) : null;
+    $corpCoverAlt = trim((string) site('corp_cover_alt')) ?: (string) site('corp_title');
+@endphp
+<header class="mx-auto max-w-5xl px-4 pt-6 pb-10 @if ($corpCover) grid gap-8 md:grid-cols-2 md:items-center lg:gap-10 @endif">
+    <div>
     @if (filled(site('corp_eyebrow')))
         <p class="inline-flex rounded-full bg-brand-50 text-brand font-bold text-sm px-4 py-1.5 mb-4">{{ site('corp_eyebrow') }}</p>
     @endif
@@ -75,6 +81,15 @@
                 </li>
             @endforeach
         </ul>
+    @endif
+    </div>
+
+    @if ($corpCover)
+        <div class="overflow-hidden rounded-3xl border border-line bg-surface" data-corp-cover>
+            <img src="{{ $corpCover }}" alt="{{ $corpCoverAlt }}" width="1280" height="720"
+                 style="aspect-ratio:16/9" loading="eager" fetchpriority="high" decoding="async"
+                 class="block w-full h-auto object-cover">
+        </div>
     @endif
 </header>
 

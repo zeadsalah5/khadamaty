@@ -38,6 +38,7 @@ class ManageCorporatePage extends Page implements HasForms
             'corp_seo_title', 'corp_seo_description', 'corp_eyebrow', 'corp_title', 'corp_subtitle',
             'corp_trust', 'corp_features', 'corp_sectors', 'corp_coverage', 'corp_steps',
             'corp_faqs', 'corp_quote_title', 'corp_quote_sub', 'corp_booking_service', 'corp_ads_quote_label',
+            'corp_cover', 'corp_cover_alt',
         ];
 
         return array_fill_keys($keys, 'corporate');
@@ -117,6 +118,17 @@ class ManageCorporatePage extends Page implements HasForms
                     Forms\Components\TextInput::make('corp_title')->label('العنوان الرئيسي (H1)')->required()->maxLength(120),
                     Forms\Components\Textarea::make('corp_subtitle')->label('الوصف تحت العنوان')->rows(3)->maxLength(400)
                         ->columnSpanFull(),
+                    Forms\Components\FileUpload::make('corp_cover')
+                        ->label('صورة الغلاف (اختياري)')
+                        ->image()->disk('corporate')->visibility('public')->maxSize(5120)
+                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                        ->saveUploadedFileUsing(fn ($file) => \App\Support\ImageUploads::storeWebp($file, 'corporate'))
+                        ->imagePreviewHeight('120')
+                        ->helperText('بتظهر جنب العنوان بنسبة 16:9. لو فاضية مفيش صورة.')
+                        ->columnSpanFull(),
+                    Forms\Components\TextInput::make('corp_cover_alt')
+                        ->label('النص البديل للصورة (alt)')->maxLength(125)->columnSpanFull()
+                        ->helperText('وصف قصير للصورة بيقراه جوجل وقارئات الشاشة للمكفوفين. لو فاضي بيتحط العنوان الرئيسي (H1).'),
                     Forms\Components\Repeater::make('corp_trust')->label('نقاط الثقة تحت العنوان')
                         ->simple(Forms\Components\TextInput::make('text')->required()->maxLength(80))
                         ->reorderable()->addActionLabel('إضافة نقطة')->columnSpanFull(),

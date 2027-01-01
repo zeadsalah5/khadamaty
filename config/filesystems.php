@@ -162,6 +162,16 @@ return [
             'report' => false,
         ],
 
+        // صورة غلاف صفحة عقود الشركات — public/images/corporate (corp_cover من الداشبورد).
+        'corporate' => [
+            'driver' => 'local',
+            'root' => public_path('images/corporate'),
+            'url' => '/images/corporate',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         // صور صفحات (ماركة × خدمة) — public/images/brand-services (بتترفع من الداشبورد).
         'brand-services' => [
             'driver' => 'local',

@@ -588,4 +588,8 @@ return [
         ['words' => 'جري، gree'],
         ['words' => 'ميديا، midea'],
     ],
+
+    // صورة غلاف صفحة عقود الشركات (من الداشبورد — فاضية افتراضياً).
+    'corp_cover' => null,
+    'corp_cover_alt' => null,
 ];

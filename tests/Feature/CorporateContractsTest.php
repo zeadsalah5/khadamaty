@@ -209,4 +209,66 @@ class CorporateContractsTest extends TestCase
             'estimate' => ['units' => [['type' => 'سبليت', 'count' => 12]]]]);
         $this->actingAs($admin)->get(BookingResource::getUrl())->assertOk()->assertSee('شركة');
     }
+
+    public function test_cover_image_hidden_when_empty(): void
+    {
+        $html = $this->get('/corporate-ac-contracts')->assertOk()->getContent();
+        $this->assertStringNotContainsString('data-corp-cover', $html);
+        $this->assertStringNotContainsString('/images/corporate/', $html);
+    }
+
+    public function test_cover_image_renders_with_alt_and_title_fallback(): void
+    {
+        Settings::set('corp_cover', 'cover-test.webp', 'corporate');
+        Settings::set('corp_cover_alt', 'فني بيصين تكييفات مكتب شركة', 'corporate');
+
+        $this->get('/corporate-ac-contracts')->assertOk()
+            ->assertSee('data-corp-cover', false)
+            ->assertSee('src="/images/corporate/cover-test.webp" alt="فني بيصين تكييفات مكتب شركة"', false)
+            ->assertSee('style="aspect-ratio:16/9" loading="eager" fetchpriority="high"', false);
+
+        Settings::set('corp_cover_alt', '', 'corporate');
+        $title = e((string) site('corp_title'));
+        $this->assertNotSame('', $title);
+        $this->get('/corporate-ac-contracts')
+            ->assertSee('src="/images/corporate/cover-test.webp" alt="' . $title . '"', false);
+
+        Settings::set('corp_cover', null, 'corporate');
+        $this->get('/corporate-ac-contracts')->assertDontSee('data-corp-cover', false);
+    }
+
+    public function test_admin_page_has_cover_fields(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $this->actingAs($admin)->get(ManageCorporatePage::getUrl())->assertOk()
+            ->assertSee('data.corp_cover', false)->assertSee('data.corp_cover_alt', false);
+    }
+
+    public function test_uploading_cover_in_panel_saves_webp_and_shows_on_page(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('corporate');
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $this->actingAs($admin);
+        $others = ['corp_title', 'corp_subtitle', 'corp_eyebrow', 'corp_seo_title', 'corp_seo_description',
+            'corp_trust', 'corp_faqs', 'corp_min_units', 'corp_rate_split', 'corp_quote_title'];
+        $before = collect($others)->mapWithKeys(fn ($k) => [$k => Settings::get($k)])->all();
+
+        \Livewire\Livewire::test(ManageCorporatePage::class)
+            ->set('data.corp_cover', [\Illuminate\Http\UploadedFile::fake()->image('cover.jpg', 1600, 900)])
+            ->set('data.corp_cover_alt', 'مكتب شركة فيه تكييفات سبليت')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $path = Settings::get('corp_cover');
+        $this->assertIsString($path);
+        $this->assertStringEndsWith('.webp', $path);
+        \Illuminate\Support\Facades\Storage::disk('corporate')->assertExists($path);
+        $this->assertSame('مكتب شركة فيه تكييفات سبليت', Settings::get('corp_cover_alt'));
+        foreach ($before as $key => $value) {
+            $this->assertEquals($value, Settings::get($key), "{$key} changed");
+        }
+
+        auth()->logout();
+        $this->get('/corporate-ac-contracts')->assertSee('alt="مكتب شركة فيه تكييفات سبليت"', false);
+    }
 }
